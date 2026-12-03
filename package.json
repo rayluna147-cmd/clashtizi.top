@@ -8,6 +8,7 @@
     "start": "astro dev",
     "check": "astro check",
     "build": "astro build && npx pagefind --site dist",
+    "indexnow": "node scripts/indexnow/submit.mjs",
     "preview": "astro preview"
   },
   "keywords": [],

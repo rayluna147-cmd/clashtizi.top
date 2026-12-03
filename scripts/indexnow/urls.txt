@@ -1,4 +1,4 @@
-# CLASHTIZI.TOP 核心正式 URL 清单（部署上线并配置好 IndexNow Key 后提交）
+# CLASHTIZI.TOP 核心正式 URL 清单（当 dist/sitemap-0.xml 不存在时作为回退）
 https://clashtizi.top/
 https://clashtizi.top/recommend/
 https://clashtizi.top/recommend/value/
@@ -22,15 +22,19 @@ https://clashtizi.top/traffic/200gb/
 https://clashtizi.top/traffic/500gb/
 https://clashtizi.top/traffic/1tb/
 https://clashtizi.top/brands/
-https://clashtizi.top/brands/guangsuyun/
-https://clashtizi.top/brands/qingyunti/
-https://clashtizi.top/brands/mojie/
-https://clashtizi.top/brands/wgetcloud/
-https://clashtizi.top/brands/justmysocks/
-https://clashtizi.top/brands/youtu/
-https://clashtizi.top/brands/ssrdog/
-https://clashtizi.top/brands/fastlink/
+https://clashtizi.top/brands/guangnianti/
+https://clashtizi.top/brands/jilianyun/
+https://clashtizi.top/brands/kuaili/
+https://clashtizi.top/brands/sujie/
+https://clashtizi.top/brands/bianyuan/
+https://clashtizi.top/brands/kexinyun/
 https://clashtizi.top/reviews/
+https://clashtizi.top/reviews/guangnianti-review/
+https://clashtizi.top/reviews/jilianyun-review/
+https://clashtizi.top/reviews/kuaili-review/
+https://clashtizi.top/reviews/sujie-review/
+https://clashtizi.top/reviews/bianyuan-review/
+https://clashtizi.top/reviews/kexinyun-review/
 https://clashtizi.top/compare/
 https://clashtizi.top/scenarios/
 https://clashtizi.top/clash/
