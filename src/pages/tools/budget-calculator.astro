@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import BudgetCalculator from '../../components/tools/BudgetCalculator.astro';
+---
+
+<BaseLayout
+  title="机场预算选型计算器 — 按月预算与流量自动筛套餐"
+  description="设定每月预算上限、最低流量、周期与场景，实时从 Clash 梯子优选套餐数据库中筛选高性价比方案。"
+  canonicalPath="/tools/budget-calculator/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '选型工具', href: '/tools/' }, { label: '预算选型计算器' }]} />
+      <div class="kicker">交互工具 · 01</div>
+      <h1>机场预算选型计算器</h1>
+      <p class="lead">设定您的月预算与流量底线，按每 100GB 单位成本或总价实时排序对比。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <BudgetCalculator />
+    </div>
+  </section>
+</BaseLayout>

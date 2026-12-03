@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/common/Breadcrumbs.astro';
+import { SITE_CONFIG } from '../data/site-config';
+---
+
+<BaseLayout
+  title="推广与合作披露 — 商业入口与客观榜单隔离说明"
+  description="公开披露 Clash 梯子优选的推广合作机制、主推品牌标识规范及商业合作与客观评价的严格边界。"
+  canonicalPath="/disclosure/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '推广与合作披露' }]} />
+      <div class="kicker">商业透明度</div>
+      <h1>推广与合作关系披露</h1>
+      <p class="lead">为了支持网站服务器、域名与长期资料维护，本站可能通过合规推广链接或合作展示位获得佣金。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow prose">
+      <div class="panel--disclosure" style="margin-bottom:2rem;">
+        <strong>当前默认合作推广品牌：</strong>{SITE_CONFIG.primaryPromotion.brandName}。<br />
+        {SITE_CONFIG.primaryPromotion.disclosureText}
+      </div>
+
+      <h2>我们的三项商业披露承诺</h2>
+      <ul>
+        <li><strong>显著标注</strong>：所有含合作或推广性质的品牌卡片、专题位和外链均带有「合作推广」标识，外链统一添加 <code>rel="sponsored nofollow"</code> 属性。</li>
+        <li><strong>不干扰客观排序</strong>：排行榜、预算计算器与套餐比较器完全由公开价格与流量公式驱动，合作推广品牌不会因此获得自动第一名。</li>
+        <li><strong>如实披露局限</strong>：即便针对合作推广品牌，我们也会在评测和档案页中客观指出其上线时间较短、参数待核验等局限性，并建议用户首次以月付测试。</li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import { BRANDS } from '../../data/brands';
+---
+
+<BaseLayout
+  title="机场 Clash 订阅兼容矩阵 — Clash Verge Rev / Mihomo / FlClash"
+  description="一键核对全库机场品牌对 Clash Verge Rev、Mihomo 内核、FlClash 及其他主流客户端的原生兼容状态与支持协议。"
+  canonicalPath="/clash/compatibility/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Clash 专区', href: '/clash/' }, { label: '客户端兼容矩阵' }]} />
+      <div class="kicker">兼容矩阵</div>
+      <h1>机场品牌 Clash 订阅兼容性一览</h1>
+      <p class="lead">数据直接同步自本站品牌数据库，帮助您在下单前确认能否原生一键导入现代化 Mihomo 内核客户端。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="table-wrap">
+        <table class="data-table data-table--stack">
+          <thead>
+            <tr>
+              <th>品牌</th>
+              <th>Clash Verge Rev</th>
+              <th>Mihomo 内核</th>
+              <th>FlClash</th>
+              <th>参考支持协议</th>
+              <th>其他兼容客户端</th>
+              <th>品牌档案</th>
+            </tr>
+          </thead>
+          <tbody>
+            {BRANDS.map((b) => (
+              <tr>
+                <td data-label="品牌" style="font-weight:600;">
+                  <a href={`/brands/${b.slug}/`}>{b.name}</a>
+                </td>
+                <td data-label="Clash Verge Rev">
+                  <span class={b.clients.clashVergeRev === '原生支持' ? 'badge badge--forest' : 'badge badge--caution'}>
+                    {b.clients.clashVergeRev}
+                  </span>
+                </td>
+                <td data-label="Mihomo 内核">
+                  <span class={b.clients.mihomo === '原生支持' ? 'badge badge--forest' : 'badge badge--caution'}>
+                    {b.clients.mihomo}
+                  </span>
+                </td>
+                <td data-label="FlClash">
+                  <span class={b.clients.flClash === '原生支持' ? 'badge badge--forest' : 'badge badge--caution'}>
+                    {b.clients.flClash}
+                  </span>
+                </td>
+                <td data-label="参考支持协议" style="font-size:0.82rem;">{b.clients.protocols.join('、')}</td>
+                <td data-label="其他兼容客户端" style="font-size:0.82rem;">{b.clients.others.join('、')}</td>
+                <td data-label="品牌档案">
+                  <a href={`/brands/${b.slug}/`} class="btn btn--ghost btn--sm">详情</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

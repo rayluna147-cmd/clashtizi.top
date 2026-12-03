@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import BudgetCalculator from '../../components/tools/BudgetCalculator.astro';
+
+const tiers = [
+  { href: '/budget/under-10/', range: '¥10 以内', title: '10 元以内机场', desc: '学生党入门、轻度网页查阅及折算月均低于 10 元的轻量年付。' },
+  { href: '/budget/under-20/', range: '¥20 以内', title: '20 元以内机场', desc: '最受个人用户欢迎的高性价比区间，通常含 100GB–200GB 流量。' },
+  { href: '/budget/under-30/', range: '¥30 以内', title: '30 元以内机场', desc: '主流主力价格带，可覆盖 IPLC/IEPL 专线与多设备友好方案。' },
+  { href: '/budget/under-50/', range: '¥50 以内', title: '50 元以内机场', desc: '大流量（300GB–1TB）或官方背书线路（如 Just My Socks）所在区间。' },
+];
+---
+
+<BaseLayout
+  title="机场预算选型中心 — 按 10 / 20 / 30 / 50 元月预算匹配套餐"
+  description="根据您的每月实际预算，从 10 元、20 元、30 元到 50 元四个消费梯队筛选合适的机场套餐，并提供交互式预算计算器。"
+  canonicalPath="/budget/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '预算选型' }]} />
+      <div class="kicker">预算消费决策</div>
+      <h1>按每月预算选型：不同价位能买到什么？</h1>
+      <p class="lead">
+        价格差异主要对应上游线路成本（直连、BGP 中转、IEPL/IPLC 专线）、流量额度与超售控制。先定预算上限，再比较同价位内的单位流量与兼容性。
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--compact section--surface">
+    <div class="container">
+      <div class="grid-4">
+        {tiers.map((t) => (
+          <a href={t.href} class="panel" style="display:block;color:inherit;">
+            <div class="font-num" style="font-size:1.35rem;font-weight:600;color:var(--brand-forest);margin-bottom:0.35rem;">{t.range}</div>
+            <h2 style="font-size:1.05rem;margin-bottom:0.4rem;">{t.title}</h2>
+            <p style="font-size:0.84rem;margin:0;">{t.desc}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <BudgetCalculator />
+    </div>
+  </section>
+</BaseLayout>

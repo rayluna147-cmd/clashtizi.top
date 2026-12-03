@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import TrafficCalculator from '../../components/tools/TrafficCalculator.astro';
+
+const tiers = [
+  { href: '/traffic/60gb/', size: '60GB', desc: '轻度网页浏览、查资料、日常文字 AI 对话。' },
+  { href: '/traffic/100gb/', size: '100GB', desc: '标准办公 + 轻度 1080P 视频，最常见入门主力。' },
+  { href: '/traffic/200gb/', size: '200GB', desc: '高频 AI 工具 + 日常流媒体 + 多设备切换。' },
+  { href: '/traffic/500gb/', size: '500GB', desc: '重度 YouTube 4K / Netflix 影音与开发镜像下载。' },
+  { href: '/traffic/1tb/', size: '1TB', desc: '超大流量下载、多人/家庭多设备或重度流媒体。' },
+];
+---
+
+<BaseLayout
+  title="按流量档位选机场 — 60GB / 100GB / 200GB / 500GB / 1TB 专题"
+  description="不确定每个月需要多少机场流量？查看 60GB 到 1TB 五大流量档位对应套餐，并使用交互式流量估算器。"
+  canonicalPath="/traffic/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '流量专题' }]} />
+      <div class="kicker">流量档位索引</div>
+      <h1>按流量额度选套餐：避免不够用或过度浪费</h1>
+      <p class="lead">
+        购买过大流量会造成每月重置浪费，过小则会中途断网。先估算日常视频、AI 与下载习惯，再匹配对应流量档位。
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--compact section--surface">
+    <div class="container">
+      <div class="grid-3">
+        {tiers.map((t) => (
+          <a href={t.href} class="panel" style="display:block;color:inherit;">
+            <div class="font-num" style="font-size:1.5rem;font-weight:600;color:var(--brand-forest);margin-bottom:0.35rem;">{t.size} 档位</div>
+            <p style="font-size:0.86rem;margin:0;">{t.desc}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <TrafficCalculator />
+    </div>
+  </section>
+</BaseLayout>

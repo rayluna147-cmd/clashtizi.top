@@ -1,0 +1,83 @@
+---
+import { SITE_CONFIG } from '../../data/site-config';
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+          <span class="site-brand__mark" style="background:var(--accent-bronze);color:var(--bg-forest-deep);">CT</span>
+          <div>
+            <div class="font-editorial-en" style="font-size:1.1rem;font-weight:700;color:var(--ink-on-forest);">
+              {SITE_CONFIG.brandEn}
+            </div>
+            <div style="font-size:0.78rem;color:var(--ink-on-forest-muted);">{SITE_CONFIG.brandZh}</div>
+          </div>
+        </div>
+        <p style="font-size:0.875rem;color:var(--ink-on-forest-muted);line-height:1.75;max-width:34ch;">
+          独立中文消费决策与资料索引平台。基于公开套餐数据、统一成本公式与 Clash 兼容性记录，帮助用户按预算、流量与周期理性比较服务。
+        </p>
+        <p style="font-size:0.78rem;color:rgba(250,249,246,0.68);margin-top:0.75rem;">
+          推广披露：部分品牌（含默认合作推广品牌「{SITE_CONFIG.primaryPromotion.brandName}」）可能包含合作入口，均已明确标注且不影响客观公式计算。
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>核心选购</h4>
+        <ul class="footer-links">
+          <li><a href="/recommend/">机场推荐总览</a></li>
+          <li><a href="/recommend/value/">性价比机场</a></li>
+          <li><a href="/recommend/cheap/">便宜机场推荐</a></li>
+          <li><a href="/recommend/stable/">稳定专线机场</a></li>
+          <li><a href="/ranking/">综合机场排行榜</a></li>
+          <li><a href="/ranking/monthly/">月付机场榜</a></li>
+          <li><a href="/ranking/lifetime/">一次性不限时榜</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>预算与工具</h4>
+        <ul class="footer-links">
+          <li><a href="/budget/">预算选型中心</a></li>
+          <li><a href="/budget/under-20/">20 元以内机场</a></li>
+          <li><a href="/traffic/">按流量档位选型</a></li>
+          <li><a href="/tools/budget-calculator/">预算选型计算器</a></li>
+          <li><a href="/tools/traffic-calculator/">流量需求计算器</a></li>
+          <li><a href="/tools/plan-comparison/">套餐横向比较器</a></li>
+          <li><a href="/scenarios/">按场景选择</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>数据库与 Clash</h4>
+        <ul class="footer-links">
+          <li><a href="/brands/">机场品牌数据库</a></li>
+          <li><a href="/reviews/">品牌深度评测</a></li>
+          <li><a href="/compare/">热门套餐对比</a></li>
+          <li><a href="/clash/">Clash 兼容性专区</a></li>
+          <li><a href="/clash/clients/">主流客户端指南</a></li>
+          <li><a href="/guides/">消费选购指南</a></li>
+          <li><a href="/articles/">知识文章库</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>透明政策与索引</h4>
+        <ul class="footer-links">
+          <li><a href="/about/">关于本站</a></li>
+          <li><a href="/editorial-policy/">编辑与评测政策</a></li>
+          <li><a href="/disclosure/">推广与合作披露</a></li>
+          <li><a href="/privacy/">隐私政策</a></li>
+          <li><a href="/sitemap/">HTML 网站地图</a></li>
+          <li><a href="/rss.xml">RSS 订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {new Date().getFullYear()} {SITE_CONFIG.brandEn} ({SITE_CONFIG.domain}) · {SITE_CONFIG.brandZh}</span>
+      <span>数据更新日期：{SITE_CONFIG.lastUpdated} · 所有参考价格以服务商官网实时页面为准</span>
+    </div>
+  </div>
+</footer>

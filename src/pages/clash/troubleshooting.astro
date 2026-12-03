@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+
+const issues = [
+  {
+    q: '导入订阅时报错「unsupported proxy type」或解析失败',
+    a: '原因通常是客户端内核过旧（仍在使用已停更的原版 Clash 内核），不支持机场下发的 VLESS、Hysteria2 或 TUIC 协议。请升级至最新版 Clash Verge Rev 或 FlClash（内置 Mihomo 内核）。',
+  },
+  {
+    q: '点击更新订阅一直超时（Timeout / Network Error）',
+    a: '常见原因：机场当前订阅域名在本地网络环境下被阻断，或浏览器/系统已开启无效旧代理导致无法直连更新。可尝试先关闭系统代理再更新，或前往机场防失联页获取最新订阅域名。',
+  },
+  {
+    q: '节点有延迟但浏览器完全打不开网页',
+    a: '依次检查：① 是否开启了「系统代理」或「TUN 模式」；② 电脑系统时间与网络标准时间误差是否超过 60 秒（VMess/Trojan 等协议对时间同步敏感）；③ 浏览器是否装了其他代理插件抢占端口。',
+  },
+  {
+    q: '订阅流量消耗异常偏快',
+    a: '检查是否误切到了「Global（全局）」模式，导致国内视频和系统更新走代理；同时核对所选节点是否带有 1.5x / 2x 高倍率。',
+  },
+  {
+    q: '访问 ChatGPT / Claude / Gemini 提示地区不支持',
+    a: '香港节点通常无法访问主流 AI 服务。请在 Clash 策略组中将 AI 相关分组手动切换至美国、日本、新加坡或台湾等非受限地区节点。',
+  },
+];
+---
+
+<BaseLayout
+  title="Clash 订阅为什么无法使用？常见导入与连网故障排查清单"
+  description="针对 Clash Verge Rev 与 FlClash 订阅导入报错、更新超时、有延迟无网速及 AI 地区拦截提供逐项排查方案。"
+  canonicalPath="/clash/troubleshooting/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Clash 专区', href: '/clash/' }, { label: '订阅故障排查' }]} />
+      <div class="kicker">故障排查</div>
+      <h1>Clash 订阅无法使用？5 大高频故障逐项排查</h1>
+      <p class="lead">按从易到难顺序核对内核版本、系统时间、代理开关与分流模式，90% 的连接问题可在 3 分钟内定位。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="faq-list">
+        {issues.map((item) => (
+          <details class="faq-item" open>
+            <summary>{item.q}</summary>
+            <div class="faq-item__body">{item.a}</div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

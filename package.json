@@ -1,0 +1,24 @@
+{
+  "name": "clashtizi.top",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "CLASHTIZI.TOP — Clash 梯子优选：机场品牌数据库、套餐价格分析与 Clash 兼容性消费决策平台",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "check": "astro check",
+    "build": "astro build && npx pagefind --site dist",
+    "preview": "astro preview"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14",
+    "pagefind": "^1.6.0",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+
+const scenarios = [
+  {
+    href: '/scenarios/ai/',
+    kicker: '场景 01 · AI 生产力',
+    title: 'AI 工具梯子选型（ChatGPT / Claude / Gemini）',
+    desc: '重点关注美国/日本/新加坡落地 IP 纯净度、抗风控能力与低延迟稳定连接，避免频繁验证码与账号拦截。',
+  },
+  {
+    href: '/scenarios/streaming/',
+    kicker: '场景 02 · 高清流媒体',
+    title: '流媒体机场选型（YouTube 4K / Netflix / Disney+）',
+    desc: '重点关注晚高峰吞吐带宽、200GB–500GB 流量档位及节点倍率，防止看剧时流量翻倍消耗。',
+  },
+  {
+    href: '/scenarios/multi-device/',
+    kicker: '场景 03 · 多端并发',
+    title: '多设备同时在线选型（手机 + 电脑 + 平板）',
+    desc: '重点核对并发设备数条款、跨平台 Mihomo/FlClash 同步与不限设备数套餐方案。',
+  },
+];
+---
+
+<BaseLayout
+  title="按使用场景选择机场 — AI 工具、流媒体与多设备专题"
+  description="根据核心用途选择机场：ChatGPT/Claude/Gemini AI 访问、YouTube/Netflix 4K 流媒体观看，以及多设备并发场景。"
+  canonicalPath="/scenarios/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '使用场景' }]} />
+      <div class="kicker">场景化决策</div>
+      <h1>按具体使用场景选机场</h1>
+      <p class="lead">不同用途对流量、IP 纯净度、晚高峰速率和设备并发的要求完全不同。先找准你的高频场景，再匹配对应品牌。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-3">
+        {scenarios.map((s) => (
+          <a href={s.href} class="panel panel--featured" style="display:flex;flex-direction:column;justify-content:space-between;color:inherit;">
+            <div>
+              <div class="kicker">{s.kicker}</div>
+              <h2 style="font-size:1.25rem;margin-bottom:0.55rem;">{s.title}</h2>
+              <p style="font-size:0.9rem;">{s.desc}</p>
+            </div>
+            <span style="font-size:0.84rem;font-weight:600;color:var(--brand-forest);margin-top:1rem;">进入场景专题 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

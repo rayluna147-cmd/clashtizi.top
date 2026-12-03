@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+
+const modules = [
+  { href: '/clash/subscription/', title: 'Clash 订阅格式与导入指南', desc: '厘清标准 Clash YAML 订阅与 Base64 节点链接的区别及安全转换原则。' },
+  { href: '/clash/compatibility/', title: '机场 Clash 订阅兼容矩阵', desc: '一眼查看全库 8 家品牌对 Clash Verge Rev、Mihomo 与 FlClash 的原生支持度。' },
+  { href: '/clash/clients/', title: '主流现代化客户端选型', desc: '原版 Clash 停更后，对比 Clash Verge Rev、FlClash 与 Mihomo 生态客户端。' },
+  { href: '/clash/troubleshooting/', title: 'Clash 订阅无法使用排查', desc: '覆盖内核过旧、系统时间偏差、TUN 冲突与订阅地址被墙等 6 大常见故障。' },
+];
+---
+
+<BaseLayout
+  title="Clash 专区 — 订阅兼容、Mihomo 生态、客户端指南与排障"
+  description="面向 Clash 用户的兼容性知识中心，涵盖 Clash Verge Rev、Mihomo 内核、FlClash 订阅格式、全库品牌兼容矩阵与故障排查。"
+  canonicalPath="/clash/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Clash 专区' }]} />
+      <div class="kicker">Mihomo / Clash 生态专区</div>
+      <h1>Clash 兼容性与订阅知识中心</h1>
+      <p class="lead">
+        原版 Clash 停止维护后，当前行业事实标准已全面转向基于 <strong>Mihomo（原 Clash.Meta）</strong> 内核的现代化客户端。本专区帮助您在选购机场前确认订阅与协议兼容性。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-2">
+        {modules.map((m, i) => (
+          <a href={m.href} class="panel panel--featured" style="display:block;color:inherit;">
+            <div class="kicker">专题 0{i + 1}</div>
+            <h2 style="font-size:1.3rem;margin-bottom:0.5rem;">{m.title}</h2>
+            <p style="font-size:0.9rem;margin-bottom:0.85rem;">{m.desc}</p>
+            <span style="font-size:0.84rem;font-weight:600;color:var(--brand-forest);">查看详情 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

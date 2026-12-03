@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import PlanTable from '../../components/pricing/PlanTable.astro';
+import { getAllEnrichedPlans } from '../../utils/pricing';
+
+export function getStaticPaths() {
+  return [
+    {
+      params: { type: 'monthly' },
+      props: {
+        title: '月付机场排行榜 — 低风险按月付费套餐价格对比',
+        description: '仅收录支持月付结算的机场套餐，按每 100GB 单位流量成本与月付价格对比，降低试错与跑路风险。',
+        kicker: '月付机场榜',
+        h1: '月付机场排行榜：优先控制单次投入风险',
+        directAnswer:
+          '无论老牌还是新晋机场，首次下单都建议从月付开始。月付虽然折算单价略高于年付，但可将单次最大风险锁定在 ¥10–¥50 之间，并且方便随时根据晚高峰表现更换服务。',
+      },
+    },
+    {
+      params: { type: 'yearly' },
+      props: {
+        title: '年付机场排行榜 — 折算月均成本与风险提示',
+        description: '整理提供年付套餐的机场品牌，统一按年付总价除以 12 折算月均成本，并提示长周期消费风险。',
+        kicker: '年付机场榜',
+        h1: '年付机场排行榜：折算月均价对比与理性提醒',
+        directAnswer:
+          '年付套餐通常能将折算月均成本压低至 ¥8–¥10 左右，但仅建议在「已经连续月付体验稳定」或「金额较低、可承受风险」的前提下考虑轻量年付，切勿盲目购买高额多年套餐。',
+      },
+    },
+    {
+      params: { type: 'lifetime' },
+      props: {
+        title: '一次性不限时机场排行榜 — 按量计费与备用流量包',
+        description: '独立统计流量不过期、不按月清零的一次性与不限时机场流量包，适合低频用户与防失联备用。',
+        kicker: '一次性 / 不限时榜',
+        h1: '一次性与不限时流量包排行榜',
+        directAnswer:
+          '如果你的月流量消耗不足 30GB，或者需要一个常驻备用的防失联线路，不限时按量流量包往往比每月清零的月付更省钱。注意本榜按总价与总流量计算单位成本，不与月重置套餐直接混比。',
+      },
+    },
+    {
+      params: { type: 'high-traffic' },
+      props: {
+        title: '大流量机场排行榜 — 300GB / 500GB / 1TB 重度套餐对比',
+        description: '筛选 300GB、500GB 及 1TB 超大流量机场套餐，对比每 100GB 单位成本、设备限制与线路类型。',
+        kicker: '大流量机场榜',
+        h1: '大流量机场排行榜（300GB — 1TB）',
+        directAnswer:
+          '对于高频观看 YouTube 4K、Netflix 流媒体、跨境下载大文件或多设备共享的用户，选择 300GB–1TB 档位往往能把每 100GB 单位成本降至 ¥5–¥15 区间。',
+      },
+    },
+  ];
+}
+
+const { type } = Astro.params;
+const { title, description, kicker, h1, directAnswer } = Astro.props;
+
+const allPlans = getAllEnrichedPlans();
+const filtered = allPlans
+  .filter((p) => {
+    if (type === 'monthly') return p.billingCycle === 'monthly';
+    if (type === 'yearly') return p.billingCycle === 'yearly';
+    if (type === 'lifetime') return p.isOneTime;
+    if (type === 'high-traffic') return p.effectiveTrafficGB >= 300;
+    return true;
+  })
+  .sort((a, b) => (a.costPer100GB ?? 999) - (b.costPer100GB ?? 999));
+---
+
+<BaseLayout title={title} description={description} canonicalPath={`/ranking/${type}/`}>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '排行榜', href: '/ranking/' }, { label: kicker }]} />
+      <div class="kicker">{kicker}</div>
+      <h1>{h1}</h1>
+      <p class="lead">{description}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="direct-answer">
+        <div class="direct-answer__label">本榜核心结论</div>
+        <p>{directAnswer}</p>
+      </div>
+
+      <PlanTable plans={filtered} showRank={true} caption={title} />
+
+      <div class="cluster" style="margin-top:2rem;">
+        <a href="/ranking/" class="btn btn--ghost">返回综合排行榜</a>
+        <a href="/tools/plan-comparison/" class="btn btn--primary">进入多套餐并排对比</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

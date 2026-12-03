@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://clashtizi.top/sitemap-index.xml

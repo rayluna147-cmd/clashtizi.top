@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import PlanTable from '../../components/pricing/PlanTable.astro';
+import { getAllEnrichedPlans } from '../../utils/pricing';
+
+const allPlans = getAllEnrichedPlans().sort((a, b) => a.brand.rank - b.brand.rank);
+
+const subRankings = [
+  { href: '/ranking/monthly/', title: '月付机场排行榜', desc: '全部 6 家实录月付档位按综合排名与单价一览。' },
+  { href: '/ranking/yearly/', title: '年付选型说明', desc: '分析月付转年付的临界点与风控注意事项。' },
+  { href: '/ranking/lifetime/', title: '不限时备用说明', desc: '轻度用户如何结合 15 元月付或备用方案控成本。' },
+  { href: '/ranking/high-traffic/', title: '百 G 及以上大流量榜', desc: '聚焦光年梯 120GB、极连云 100GB 与边缘节点 100GB。' },
+];
+---
+
+<BaseLayout
+  title="机场排行榜（2026 综合 1–6 名）— 光年梯、极连云、快狸、速界、边缘节点、可信云"
+  description="完整展示光年梯、极连云、快狸、速界、边缘节点、可信云 1–6 名综合排行榜，公开折前价格、月流量、每 100GB 单价与专属优惠码。"
+  canonicalPath="/ranking/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '排行榜' }]} />
+      <div class="kicker">2026 综合 1–6 名实录榜</div>
+      <h1>机场套餐综合排行榜</h1>
+      <p class="lead">
+        综合考虑「折前每 100GB 单位成本」「单月绝对门槛」与「流量实用度」，本次 6 款实录品牌排序为：光年梯（#1）→ 极连云（#2）→ 快狸（#3）→ 速界（#4）→ 边缘节点（#5）→ 可信云（#6）。
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--compact section--surface">
+    <div class="container">
+      <div class="grid-4">
+        {subRankings.map((item) => (
+          <a href={item.href} class="panel" style="display:block;color:inherit;">
+            <h2 style="font-size:1.1rem;color:var(--brand-forest);margin-bottom:0.45rem;">{item.title}</h2>
+            <p style="font-size:0.84rem;margin:0;">{item.desc}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="panel panel--tinted" style="margin-bottom:2rem;">
+        <h3 style="font-size:1rem;margin-bottom:0.5rem;">为什么这样排名？（核心账一目了然）</h3>
+        <ul style="margin:0;padding-left:1.2rem;font-size:0.875rem;color:var(--ink-secondary);">
+          <li><strong>第一梯队（18 元百 G 主力）</strong>：第 1 名<strong>光年梯</strong>（¥18/120GB，每 100GB 折前 ¥15.00，码 <code>GNT80</code>）与第 2 名<strong>极连云</strong>（¥18/100GB，每 100GB 折前 ¥18.00，码 <code>JLY888</code>），把主力门槛卡在 18 元且单价最划算。</li>
+          <li><strong>第二梯队（15 元轻度入门）</strong>：第 3 名<strong>快狸</strong>（¥15/50GB，码 <code>kl888</code>）与第 4 名<strong>速界</strong>（¥15/50GB，码 <code>sujie888</code>），单月绝对支出最低，适合流量需求不大的轻度用户。</li>
+          <li><strong>第三梯队（差异化补充）</strong>：第 5 名<strong>边缘节点</strong>（¥25/100GB，码 <code>xk808</code>）折前比前两家贵了 7 元；第 6 名<strong>可信云</strong>（¥15/60GB，码 <code>kxy80</code>）在 15 元档多给 10GB，适合作为低预算备选。</li>
+        </ul>
+      </div>
+
+      <h2 style="margin-bottom:1rem;">综合排行榜完整数据表（#1 — #6）</h2>
+      <PlanTable plans={allPlans} showRank={true} caption="综合排行榜（1至6名）" />
+    </div>
+  </section>
+</BaseLayout>

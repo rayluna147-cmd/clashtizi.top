@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/common/Breadcrumbs.astro';
+---
+
+<BaseLayout
+  title="隐私政策 — CLASHTIZI.TOP"
+  description="Clash 梯子优选隐私政策：说明静态网站架构下的数据处理方式与零表单追踪原则。"
+  canonicalPath="/privacy/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '隐私政策' }]} />
+      <div class="kicker">隐私声明</div>
+      <h1>隐私政策</h1>
+      <p class="lead">本站为纯静态生成网站（SSG），不提供账号注册、不收集个人支付信息，所有计算工具均在浏览器本地运行。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow prose">
+      <h2>1. 本地计算与零账号收集</h2>
+      <p>您在本站使用的预算计算器、流量估算器、套餐对比器与站内搜索均完全在您的本地浏览器内存中执行，不会将您输入的预算、流量习惯或搜索关键词上传至本站服务器。</p>
+      <h2>2. 外部链接</h2>
+      <p>当您点击跳转至第三方服务商网站时，您的数据处理将受目标网站的隐私条款约束，本站不对外部站点的隐私实践承担责任。</p>
+      <h2>3. 访问日志与托管基础设施</h2>
+      <p>本站部署于 Cloudflare 静态托管网络，基础网络层访问日志由基础设施提供商按其标准隐私政策处理，用于安全防护与 CDN 加速。</p>
+    </div>
+  </section>
+</BaseLayout>

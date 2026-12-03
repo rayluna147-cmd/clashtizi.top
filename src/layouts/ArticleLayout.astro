@@ -1,0 +1,205 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs, { type BreadcrumbItem } from '../components/common/Breadcrumbs.astro';
+import { SITE_CONFIG } from '../data/site-config';
+import { BRANDS } from '../data/brands';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface FaqItem {
+  q: string;
+  a: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  category: string;
+  pubDate: string;
+  updatedDate: string;
+  author?: string;
+  readingMinutes?: number;
+  directAnswer?: string;
+  headings?: Heading[];
+  breadcrumbs: BreadcrumbItem[];
+  faq?: FaqItem[];
+  references?: string[];
+  relatedBrands?: string[];
+  canonicalPath: string;
+}
+
+const {
+  title,
+  description,
+  category,
+  pubDate,
+  updatedDate,
+  author = 'Clash 梯子优选编辑部',
+  readingMinutes = 6,
+  directAnswer,
+  headings = [],
+  breadcrumbs,
+  faq = [],
+  references = [],
+  relatedBrands = [],
+  canonicalPath,
+} = Astro.props;
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const matchedBrands = BRANDS.filter((b) => relatedBrands.includes(b.slug));
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  inLanguage: 'zh-CN',
+  datePublished: pubDate,
+  dateModified: updatedDate,
+  author: {
+    '@type': 'Organization',
+    name: author,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE_CONFIG.brandZh,
+    url: SITE_CONFIG.url,
+  },
+  mainEntityOfPage: `${SITE_CONFIG.url}${canonicalPath}`,
+};
+
+const faqSchema =
+  faq.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faq.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.a,
+          },
+        })),
+      }
+    : null;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  publishedTime={pubDate}
+  modifiedTime={updatedDate}
+  jsonLd={faqSchema ? [articleSchema, faqSchema] : articleSchema}
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={breadcrumbs} />
+      <div class="kicker">{category}</div>
+      <h1 style="max-width: 24ch;">{title}</h1>
+      <p class="lead">{description}</p>
+      <div class="meta-line" style="margin-top: 1.25rem;">
+        <span>作者：{author}</span>
+        <span>·</span>
+        <span>发布：<time class="font-num" datetime={pubDate}>{pubDate}</time></span>
+        <span>·</span>
+        <span>更新：<time class="font-num" datetime={updatedDate}>{updatedDate}</time></span>
+        <span>·</span>
+        <span>预计阅读：<span class="font-num">{readingMinutes}</span> 分钟</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container grid-sidebar-right">
+      <article>
+        {directAnswer && (
+          <div class="direct-answer">
+            <div class="direct-answer__label">核心结论（直接答案）</div>
+            <p>{directAnswer}</p>
+          </div>
+        )}
+
+        <div class="prose">
+          <slot />
+        </div>
+
+        {faq.length > 0 && (
+          <div style="margin-top: 3rem;">
+            <h2>常见问题（FAQ）</h2>
+            <div class="faq-list">
+              {faq.map((item) => (
+                <details class="faq-item">
+                  <summary>{item.q}</summary>
+                  <div class="faq-item__body">{item.a}</div>
+                </details>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {references.length > 0 && (
+          <div class="panel panel--tinted" style="margin-top: 2.5rem;">
+            <h3 style="font-size: 1rem; margin-bottom: 0.75rem;">参考资料与核验说明</h3>
+            <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.875rem; color: var(--ink-secondary);">
+              {references.map((ref) => (
+                <li style="margin-bottom: 0.35rem;">{ref}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div class="panel--disclosure" style="margin-top: 2rem;">
+          <strong>更新与透明声明：</strong>本文最后更新于 <span class="font-num">{updatedDate}</span>。文中提及的套餐价格、流量与线路参数均整理自公开资料，未进行独立长期测速的项目已如实标注。下单前请以服务商官网实时结算页为准。查看 <a href="/editorial-policy/">编辑政策</a> 与 <a href="/disclosure/">推广披露</a>。
+        </div>
+      </article>
+
+      <aside class="stack-md">
+        {tocHeadings.length > 0 && (
+          <div class="toc-box">
+            <div class="toc-box__title">本文目录</div>
+            <ul class="toc-list">
+              {tocHeadings.map((h) => (
+                <li class={`depth-${h.depth}`}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {matchedBrands.length > 0 && (
+          <div class="panel">
+            <div class="toc-box__title">文中关联品牌档案</div>
+            <div class="stack-sm">
+              {matchedBrands.map((b) => (
+                <div style="padding-bottom: 0.65rem; border-bottom: 1px solid var(--border-stone);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <a href={`/brands/${b.slug}/`} style="font-weight:600;">{b.name}</a>
+                    <span class="badge badge--forest">{b.lineInfo.primaryType}</span>
+                  </div>
+                  <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:0.2rem;">{b.positioning}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div class="panel panel--tinted">
+          <div class="toc-box__title">快捷消费工具</div>
+          <div class="stack-sm">
+            <a href="/tools/budget-calculator/" class="btn btn--primary btn--sm" style="width:100%;">预算选型计算器</a>
+            <a href="/tools/traffic-calculator/" class="btn btn--ghost btn--sm" style="width:100%;">月流量需求估算</a>
+            <a href="/tools/plan-comparison/" class="btn btn--ghost btn--sm" style="width:100%;">多套餐横向对比</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/common/Breadcrumbs.astro';
+import { SITE_CONFIG } from '../data/site-config';
+---
+
+<BaseLayout
+  title="关于本站 — Clash 梯子优选（CLASHTIZI.TOP）定位与使命"
+  description="了解 Clash 梯子优选（clashtizi.top）的独立消费决策定位、品牌数据库维护方式及透明运营原则。"
+  canonicalPath="/about/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '关于本站' }]} />
+      <div class="kicker">关于我们</div>
+      <h1>关于 {SITE_CONFIG.brandZh}（{SITE_CONFIG.brandEn}）</h1>
+      <p class="lead">一个专注于预算分析、套餐价格结构化对比、品牌资料核验与 Clash 客户端兼容性的中文独立信息站点。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow prose">
+      <h2>我们解决什么问题？</h2>
+      <p>中文互联网上关于机场与 Clash 梯子的信息高度碎片化，普遍存在「夸大宣传」「只晒推广链接不谈风险」「把年付折算价与一次性流量混算」等问题。<strong>{SITE_CONFIG.brandZh}</strong> 致力于建立一套可核验、可计算、可对比的消费决策框架：</p>
+      <ul>
+        <li><strong>统一数据结构</strong>：所有品牌档案与套餐价格统一维护，自动计算月均成本与每 100GB 单位流量成本。</li>
+        <li><strong>工具驱动决策</strong>：提供预算选型计算器、月流量需求估算器与多套餐横向比较器。</li>
+        <li><strong>如实披露边界</strong>：严格区分公开资料、独立观察与待核验信息，不虚构不存在的实验室跑分或编辑团队资历。</li>
+      </ul>
+      <p>进一步了解我们的工作准则，请查阅 <a href="/editorial-policy/">编辑与评测政策</a> 及 <a href="/disclosure/">推广与合作披露</a>。</p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,87 @@
+/* ==========================================================================
+   CLASHTIZI.TOP — Design Tokens
+   Editorial Consumer Guide & Independent Publication System
+   ========================================================================== */
+
+:root {
+  /* Core Palette */
+  --bg-paper: #FAF9F6;
+  --bg-surface: #F3F0E8;
+  --bg-elevated: #FFFFFF;
+  --bg-forest: #183D32;
+  --bg-forest-deep: #112C24;
+  --bg-sage-tint: #ECF2EF;
+  --bg-bronze-tint: #F7F2E7;
+
+  /* Ink / Text */
+  --ink-primary: #252722;
+  --ink-secondary: #52544D;
+  --ink-muted: #77776F;
+  --ink-on-forest: #FAF9F6;
+  --ink-on-forest-muted: #C9D6D0;
+
+  /* Brand & Accents */
+  --brand-forest: #183D32;
+  --brand-forest-hover: #102B23;
+  --accent-bronze: #B69A66;
+  --accent-bronze-dark: #886E3B;
+  --status-verified: #1E5643;
+  --status-caution: #9A4A36;
+  --status-neutral: #5C6669;
+
+  /* Borders & Hairlines */
+  --border-stone: #E8E5DC;
+  --border-strong: #D5D0C3;
+  --border-ink: #252722;
+
+  /* Typography */
+  --font-serif-en: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-serif-zh: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', Georgia, serif;
+  --font-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.25rem;      /* 20px */
+  --text-2xl: 1.5rem;      /* 24px */
+  --text-3xl: 2rem;        /* 32px */
+  --text-4xl: 2.625rem;    /* 42px */
+  --text-5xl: 3.375rem;    /* 54px */
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* Layout */
+  --container-max: 1240px;
+  --container-narrow: 840px;
+  --container-reading: 740px;
+  --header-height: 72px;
+
+  /* Radii (Editorial restraint: subtle corners, not bubbly SaaS pills) */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  /* Subtle Elevation */
+  --shadow-subtle: 0 1px 2px rgba(24, 61, 50, 0.04);
+  --shadow-card: 0 4px 16px rgba(24, 61, 50, 0.06);
+
+  /* Transitions */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
+}

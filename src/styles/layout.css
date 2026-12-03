@@ -1,0 +1,141 @@
+/* ==========================================================================
+   CLASHTIZI.TOP — Layout & Grid Primitives
+   ========================================================================== */
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--space-6);
+}
+
+.container--narrow {
+  max-width: var(--container-narrow);
+}
+
+.container--reading {
+  max-width: var(--container-reading);
+}
+
+.section {
+  padding-block: var(--space-16);
+  border-bottom: 1px solid var(--border-stone);
+}
+
+.section--compact {
+  padding-block: var(--space-10);
+}
+
+.section--surface {
+  background-color: var(--bg-surface);
+}
+
+.section--forest {
+  background-color: var(--bg-forest);
+  color: var(--ink-on-forest);
+  border-bottom-color: rgba(250, 249, 246, 0.12);
+}
+
+.section--forest h2,
+.section--forest h3 {
+  color: var(--ink-on-forest);
+}
+
+.section--forest p {
+  color: var(--ink-on-forest-muted);
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-stone);
+}
+
+.section-header__copy {
+  max-width: 680px;
+}
+
+.section-header__copy h2 {
+  margin-bottom: var(--space-2);
+}
+
+.section-header__copy p {
+  margin-bottom: 0;
+}
+
+/* Editorial Asymmetric Grids */
+.grid-editorial-2 {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.grid-sidebar-right {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: var(--space-10);
+  align-items: start;
+}
+
+.grid-sidebar-left {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: var(--space-10);
+  align-items: start;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.stack-sm { display: flex; flex-direction: column; gap: var(--space-3); }
+.stack-md { display: flex; flex-direction: column; gap: var(--space-5); }
+.stack-lg { display: flex; flex-direction: column; gap: var(--space-8); }
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Page Masthead */
+.page-masthead {
+  padding-block: var(--space-12) var(--space-10);
+  border-bottom: 1px solid var(--border-stone);
+  background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-paper) 100%);
+}
+
+.page-masthead__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: end;
+}
+
+.page-masthead__meta {
+  border-left: 1px solid var(--border-strong);
+  padding-left: var(--space-6);
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}

@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import TrafficCalculator from '../../components/tools/TrafficCalculator.astro';
+---
+
+<BaseLayout
+  title="机场流量计算器 — 估算 60GB / 100GB / 200GB / 500GB / 1TB 需求"
+  description="根据每日网页浏览、AI 对话、1080P/4K 视频播放时长与节点倍率，估算您每月实际需要的机场流量档位。"
+  canonicalPath="/tools/traffic-calculator/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '选型工具', href: '/tools/' }, { label: '流量计算器' }]} />
+      <div class="kicker">交互工具 · 02</div>
+      <h1>机场月流量需求估算器</h1>
+      <p class="lead">避免买大浪费或买小断流。结合视频码率与节点倍率估算合理的月度流量区间。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <TrafficCalculator />
+    </div>
+  </section>
+</BaseLayout>

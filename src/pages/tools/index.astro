@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+
+const tools = [
+  {
+    href: '/tools/budget-calculator/',
+    kicker: '工具 01',
+    title: '机场预算选型计算器',
+    desc: '按每月预算上限、最低流量要求、计费周期和使用场景，从真实套餐数据库中实时筛选匹配方案并计算每 100GB 单价。',
+  },
+  {
+    href: '/tools/traffic-calculator/',
+    kicker: '工具 02',
+    title: '月度流量需求估算器',
+    desc: '结合网页/AI 对话时长、1080P/4K 流媒体时长、跨境下载体积与节点倍率，估算合理的 60GB–1TB 套餐档位。',
+  },
+  {
+    href: '/tools/plan-comparison/',
+    kicker: '工具 03',
+    title: '多套餐横向比较器',
+    desc: '任选 2 至 3 个具体套餐并排核对参考价、月均成本、每 100GB 成本、设备上限、线路架构与 Clash 兼容性。',
+  },
+];
+---
+
+<BaseLayout
+  title="机场选型消费决策工具箱 — 预算、流量与套餐对比计算器"
+  description="免费使用 Clash 梯子优选三大交互式选型工具：预算计算器、月流量估算器与多套餐并排比较器。"
+  canonicalPath="/tools/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '选型工具' }]} />
+      <div class="kicker">消费决策工具箱</div>
+      <h1>用数据工具替代盲选</h1>
+      <p class="lead">
+        所有计算工具均在浏览器本地即时运行，直接读取本站统一套餐数据库，不收集个人账号或隐私数据。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-3">
+        {tools.map((tool) => (
+          <a href={tool.href} class="panel panel--featured" style="display:flex;flex-direction:column;justify-content:space-between;color:inherit;">
+            <div>
+              <div class="kicker">{tool.kicker}</div>
+              <h2 style="font-size:1.3rem;margin-bottom:0.65rem;">{tool.title}</h2>
+              <p style="font-size:0.9rem;">{tool.desc}</p>
+            </div>
+            <span class="btn btn--primary btn--sm" style="align-self:flex-start;margin-top:1rem;">立即使用 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

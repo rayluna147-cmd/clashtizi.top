@@ -1,0 +1,75 @@
+---
+import type { EnrichedPlan } from '../../utils/pricing';
+import { formatYuan, formatTraffic } from '../../utils/pricing';
+
+interface Props {
+  plans: EnrichedPlan[];
+  showRank?: boolean;
+  caption?: string;
+}
+
+const { plans, showRank = false, caption } = Astro.props;
+---
+
+<div class="table-wrap">
+  <table class="data-table data-table--stack">
+    {caption && <caption class="sr-only">{caption}</caption>}
+    <thead>
+      <tr>
+        {showRank && <th>排名</th>}
+        <th>品牌 / 套餐</th>
+        <th>折前月价</th>
+        <th>每月流量</th>
+        <th>每 100GB 折前</th>
+        <th>专属优惠码</th>
+        <th>Clash 兼容</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {plans.map((plan) => (
+        <tr>
+          {showRank && (
+            <td data-label="排名" class="font-num" style="font-weight:700;color:var(--brand-forest);">
+              #{plan.brand.rank}
+            </td>
+          )}
+          <td data-label="品牌 / 套餐">
+            <div style="font-weight:600;">
+              <a href={`/brands/${plan.brand.slug}/`}>{plan.brand.name}</a>
+            </div>
+            <div style="font-size:0.78rem;color:var(--ink-muted);">{plan.planName}</div>
+          </td>
+          <td data-label="折前月价" class="font-num" style="font-weight:600;">
+            {formatYuan(plan.price)} / 月
+          </td>
+          <td data-label="每月流量" class="font-num">
+            {formatTraffic(plan)}
+          </td>
+          <td data-label="每 100GB 折前" class="font-num" style="color:var(--brand-forest);font-weight:600;">
+            {plan.costPer100GB !== null ? `${formatYuan(plan.costPer100GB)}` : '—'}
+          </td>
+          <td data-label="专属优惠码">
+            <span class="badge badge--sponsored font-num">{plan.brand.couponCode}</span>
+          </td>
+          <td data-label="Clash 兼容" style="font-size:0.8rem;">
+            {plan.brand.clients.clashVergeRev}
+          </td>
+          <td data-label="操作">
+            <div class="cluster" style="gap:0.35rem;flex-wrap:nowrap;">
+              <a href={`/reviews/${plan.brand.reviewSlug}/`} class="btn btn--ghost btn--sm">评测</a>
+              <a
+                href={plan.brand.affiliateUrl}
+                target="_blank"
+                rel="noopener noreferrer sponsored nofollow"
+                class="btn btn--primary btn--sm"
+              >
+                直达 ↗
+              </a>
+            </div>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

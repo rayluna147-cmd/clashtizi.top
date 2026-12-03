@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import PlanComparisonTool from '../../components/tools/PlanComparisonTool.astro';
+
+const comparisons = await getCollection('comparisons', ({ data }) => !data.draft);
+---
+
+<BaseLayout
+  title="机场套餐对比中心 — 热门品牌横向评测与交互式对比器"
+  description="并排对比不同机场品牌的月付、年付、一次性不限时套餐价格与单位流量成本，快速理清消费取舍。"
+  canonicalPath="/compare/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '套餐对比' }]} />
+      <div class="kicker">横向对比专题</div>
+      <h1>机场套餐横向对比</h1>
+      <p class="lead">
+        将不同品牌、不同计费周期与不同价格带的套餐放到同一维度下对比，并可直接使用下方自由比较器。
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--compact section--surface">
+    <div class="container">
+      <h2 style="margin-bottom:1.25rem;">编辑部精选对比专题</h2>
+      <div class="grid-3">
+        {comparisons.map((c) => (
+          <a href={`/compare/${c.data.slug ?? c.id}/`} class="panel" style="display:block;color:inherit;">
+            <span class="badge badge--forest" style="margin-bottom:0.6rem;">{c.data.category}</span>
+            <h3 style="font-size:1.15rem;margin-bottom:0.5rem;">{c.data.title}</h3>
+            <p style="font-size:0.86rem;margin-bottom:0.75rem;">{c.data.description}</p>
+            <span style="font-size:0.8rem;font-weight:600;color:var(--brand-forest);">查看对比详情 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <PlanComparisonTool />
+    </div>
+  </section>
+</BaseLayout>

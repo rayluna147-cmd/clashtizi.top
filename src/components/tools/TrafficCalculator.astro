@@ -1,0 +1,127 @@
+---
+---
+<div class="panel" id="trafficCalculator">
+  <h3 style="margin-bottom:0.35rem;">每月流量消耗估算器</h3>
+  <p style="font-size:0.875rem;color:var(--ink-muted);margin-bottom:1.25rem;">
+    根据日常网页、AI 工具、高清视频与下载习惯估算月度流量需求。注意：实际消耗受视频码率、节点倍率（如 1.5x/2x）与分流规则影响，本工具结果仅供选型参考，非精确账单。
+  </p>
+
+  <div class="grid-2" style="gap:1.25rem;margin-bottom:1.5rem;">
+    <div class="field">
+      <label for="tc-web">每日网页 / 社媒 / AI 对话（小时）：<strong class="font-num" id="tc-web-v">2</strong> 小时</label>
+      <input id="tc-web" type="range" min="0" max="10" step="0.5" value="2" />
+      <span style="font-size:0.75rem;color:var(--ink-muted);">参考估算：约 0.12 GB / 小时</span>
+    </div>
+
+    <div class="field">
+      <label for="tc-hd">每日 1080P 视频播放（小时）：<strong class="font-num" id="tc-hd-v">1</strong> 小时</label>
+      <input id="tc-hd" type="range" min="0" max="8" step="0.5" value="1" />
+      <span style="font-size:0.75rem;color:var(--ink-muted);">参考估算：约 1.8 GB / 小时</span>
+    </div>
+
+    <div class="field">
+      <label for="tc-4k">每周 4K 超清流媒体（小时）：<strong class="font-num" id="tc-4k-v">2</strong> 小时</label>
+      <input id="tc-4k" type="range" min="0" max="20" step="1" value="2" />
+      <span style="font-size:0.75rem;color:var(--ink-muted);">参考估算：约 7.0 GB / 小时</span>
+    </div>
+
+    <div class="field">
+      <label for="tc-dl">每月文件 / 代码 / 镜像下载（GB）：<strong class="font-num" id="tc-dl-v">15</strong> GB</label>
+      <input id="tc-dl" type="range" min="0" max="300" step="5" value="15" />
+      <span style="font-size:0.75rem;color:var(--ink-muted);">按实际跨境下载体积估算</span>
+    </div>
+
+    <div class="field">
+      <label for="tc-mult">节点平均倍率（若常用高倍率节点）</label>
+      <select id="tc-mult">
+        <option value="1" selected>1.0x（常规单倍节点）</option>
+        <option value="1.2">1.2x（少量高倍率节点混用）</option>
+        <option value="1.5">1.5x（经常使用 1.5x 专线节点）</option>
+        <option value="2">2.0x（高倍率精品节点为主）</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="tc-devices">共用设备数量</label>
+      <select id="tc-devices">
+        <option value="1" selected>1–2 台（个人手机 + 电脑）</option>
+        <option value="1.25">3–4 台（多设备高频切换）</option>
+        <option value="1.6">家庭或多人轻度共用</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="panel panel--tinted" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
+    <div>
+      <div style="font-size:0.78rem;color:var(--ink-muted);">估算月度流量区间（含 20% 冗余余量）</div>
+      <div class="font-num" style="font-size:2rem;font-weight:600;color:var(--brand-forest);line-height:1.2;" id="tc-result">
+        约 140 GB / 月
+      </div>
+      <div style="font-size:0.85rem;color:var(--ink-secondary);margin-top:0.25rem;" id="tc-tier-text">
+        建议优先参考 200GB 档位套餐，或结合不限时备用包。
+      </div>
+    </div>
+
+    <div class="cluster">
+      <a id="tc-tier-link" href="/traffic/200gb/" class="btn btn--primary">查看对应流量专题</a>
+      <a href="/tools/budget-calculator/" class="btn btn--secondary">进入预算选型</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const webEl = document.getElementById('tc-web') as HTMLInputElement | null;
+  const hdEl = document.getElementById('tc-hd') as HTMLInputElement | null;
+  const k4El = document.getElementById('tc-4k') as HTMLInputElement | null;
+  const dlEl = document.getElementById('tc-dl') as HTMLInputElement | null;
+  const multEl = document.getElementById('tc-mult') as HTMLSelectElement | null;
+  const devEl = document.getElementById('tc-devices') as HTMLSelectElement | null;
+
+  const webV = document.getElementById('tc-web-v');
+  const hdV = document.getElementById('tc-hd-v');
+  const k4V = document.getElementById('tc-4k-v');
+  const dlV = document.getElementById('tc-dl-v');
+  const resEl = document.getElementById('tc-result');
+  const tierTextEl = document.getElementById('tc-tier-text');
+  const tierLinkEl = document.getElementById('tc-tier-link') as HTMLAnchorElement | null;
+
+  function updateTraffic() {
+    if (!webEl || !hdEl || !k4El || !dlEl || !multEl || !devEl) return;
+    const web = Number(webEl.value);
+    const hd = Number(hdEl.value);
+    const k4 = Number(k4El.value);
+    const dl = Number(dlEl.value);
+    const mult = Number(multEl.value);
+    const dev = Number(devEl.value);
+
+    if (webV) webV.textContent = String(web);
+    if (hdV) hdV.textContent = String(hd);
+    if (k4V) k4V.textContent = String(k4);
+    if (dlV) dlV.textContent = String(dl);
+
+    const rawGB = (web * 0.12 * 30 + hd * 1.8 * 30 + k4 * 7 * 4.3 + dl) * mult * dev;
+    const withBuffer = Math.round(rawGB * 1.2);
+
+    if (resEl) resEl.textContent = `约 ${withBuffer} GB / 月`;
+
+    let tier = { label: '60GB', href: '/traffic/60gb/', desc: '属于轻度使用，可考虑 60GB 月付或一次性不限时流量包。' };
+    if (withBuffer > 500) {
+      tier = { label: '1TB', href: '/traffic/1tb/', desc: '属于重度影音或大文件用户，建议查看 1TB 超大流量专题。' };
+    } else if (withBuffer > 200) {
+      tier = { label: '500GB', href: '/traffic/500gb/', desc: '属于中重度流媒体/多设备用户，建议重点比较 500GB 档位。' };
+    } else if (withBuffer > 100) {
+      tier = { label: '200GB', href: '/traffic/200gb/', desc: '属于典型主力用户，建议选择 150GB–200GB 主流性价比套餐。' };
+    } else if (withBuffer > 60) {
+      tier = { label: '100GB', href: '/traffic/100gb/', desc: '属于日常办公与轻度视频场景，100GB 月付通常足够。' };
+    }
+
+    if (tierTextEl) tierTextEl.textContent = `推荐参考档位：${tier.label}。${tier.desc}`;
+    if (tierLinkEl) {
+      tierLinkEl.href = tier.href;
+      tierLinkEl.textContent = `查看 ${tier.label} 流量专题`;
+    }
+  }
+
+  [webEl, hdEl, k4El, dlEl, multEl, devEl].forEach((el) => el?.addEventListener('input', updateTraffic));
+  updateTraffic();
+</script>

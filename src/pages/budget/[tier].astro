@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import PlanTable from '../../components/pricing/PlanTable.astro';
+import { getAllEnrichedPlans } from '../../utils/pricing';
+
+export function getStaticPaths() {
+  return [
+    {
+      params: { tier: 'under-10' },
+      props: {
+        maxPrice: 10,
+        label: '10 元以内机场',
+        title: '10 元以内机场推荐 — 折算月均低于 10 元的入门套餐对比',
+        description: '筛选月付或年付折算月均在 10 元以内的机场参考套餐，帮助学生与轻度用户控制预算并规避低价陷阱。',
+        directAnswer:
+          '在 ¥10/月 以内，通常只有两种合理选择：① 60GB 左右的小流量月付体验档；② 折算月均 ¥8 左右的轻量年付小包。请勿轻信「10 元无限流量专线」类夸大宣传。',
+      },
+    },
+    {
+      params: { tier: 'under-20' },
+      props: {
+        maxPrice: 20,
+        label: '20 元以内机场',
+        title: '20 元以内机场推荐 — 高性价比月付与不限时套餐汇总',
+        description: '整理 20 元以内最具代表性的月付、年付及一次性不限时机场套餐，对比每 100GB 单位流量成本。',
+        directAnswer:
+          '¥15–¥20/月 是绝大多数个人用户的甜点区间，已能买到 100GB–200GB 的中转或入门专线月付，也能买到 130GB 不限时备用流量包。',
+      },
+    },
+    {
+      params: { tier: 'under-30' },
+      props: {
+        maxPrice: 30,
+        label: '30 元以内机场',
+        title: '30 元以内机场推荐 — 主流中端专线与多设备主力对比',
+        description: '对比月均 30 元以内的主流机场套餐，覆盖 150GB–200GB 流量、IPLC/IEPL 专线及多设备在线方案。',
+        directAnswer:
+          '预算放宽到 ¥25–¥30/月 后，可选择的品牌显著增多，包括多设备友好的光速云月付、青云梯 VIP1、悠兔标准月付及 SSRDOG 轻量档，适合日常办公、AI 对话与流媒体主力使用。',
+      },
+    },
+    {
+      params: { tier: 'under-50' },
+      props: {
+        maxPrice: 50,
+        label: '50 元以内机场',
+        title: '50 元以内机场推荐 — 300GB 至 1TB 大流量与官方线路对比',
+        description: '汇总月均 50 元以内的进阶大流量套餐与官方运营线路，适合重度影音、多设备与稳定办公需求。',
+        directAnswer:
+          '¥30–¥50/月 区间兼顾了大流量（300GB–1TB）与更高运营确定性（如搬瓦工官方 Just My Socks LA 500）。如果单月预算超过 ¥50，也可进一步对比 WgetCloud 等高端专线。',
+      },
+    },
+  ];
+}
+
+const { tier } = Astro.params;
+const { maxPrice, label, title, description, directAnswer } = Astro.props;
+
+const matchedPlans = getAllEnrichedPlans()
+  .filter((p) => {
+    const comparePrice = p.isOneTime ? p.price : (p.monthlyCost ?? p.price);
+    return comparePrice <= maxPrice;
+  })
+  .sort((a, b) => (a.costPer100GB ?? 999) - (b.costPer100GB ?? 999));
+---
+
+<BaseLayout title={title} description={description} canonicalPath={`/budget/${tier}/`}>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '预算选型', href: '/budget/' }, { label }]} />
+      <div class="kicker">预算档位专题 · ≤ ¥{maxPrice}</div>
+      <h1>{label}：符合预算的公开套餐对比</h1>
+      <p class="lead">{description}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="direct-answer">
+        <div class="direct-answer__label">本预算档选型建议</div>
+        <p>{directAnswer}</p>
+      </div>
+
+      <PlanTable plans={matchedPlans} showRank={true} caption={`${label}套餐表`} />
+
+      <div class="cluster" style="margin-top:2rem;">
+        <a href="/budget/under-10/" class="btn btn--ghost btn--sm">10元以内</a>
+        <a href="/budget/under-20/" class="btn btn--ghost btn--sm">20元以内</a>
+        <a href="/budget/under-30/" class="btn btn--ghost btn--sm">30元以内</a>
+        <a href="/budget/under-50/" class="btn btn--ghost btn--sm">50元以内</a>
+        <a href="/tools/budget-calculator/" class="btn btn--primary btn--sm">自定义预算筛选</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

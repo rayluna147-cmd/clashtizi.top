@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/common/Breadcrumbs.astro';
+---
+
+<BaseLayout
+  title="编辑与评测政策 — 资料来源分级与透明核验准则"
+  description="Clash 梯子优选编辑政策：明确区分品牌官方资料、第三方公开资料、独立观察与实际测试，杜绝虚构评分。"
+  canonicalPath="/editorial-policy/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '编辑与评测政策' }]} />
+      <div class="kicker">内容与数据准则</div>
+      <h1>编辑与评测透明政策</h1>
+      <p class="lead">每一项价格、流量、线路和稳定性表述，都应经得起溯源与核查。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow prose">
+      <h2>一、资料来源六级分类</h2>
+      <p>本站所有品牌档案与文章均按以下类别明确标注来源：</p>
+      <ol>
+        <li><strong>品牌官方资料</strong>：来自服务商官网公开说明或正式定价页。</li>
+        <li><strong>第三方公开资料</strong>：整理自公开技术社区、GitHub 榜单与第三方评测汇总。</li>
+        <li><strong>本站独立观察</strong>：基于公开套餐结构与规则进行的消费逻辑分析。</li>
+        <li><strong>本站实际测试</strong>：仅在真实完成环境测速并记录时间/地区/运营商后才允许使用此标签；未实测的项目绝不冒充实测。</li>
+        <li><strong>用户反馈</strong>：来自读者的实名/匿名使用反馈。</li>
+        <li><strong>待验证资料</strong>：存在变动或信息冲突、尚待进一步核实的字段。</li>
+      </ol>
+
+      <h2>二、客观排行榜原则</h2>
+      <p>本站排行榜采用公开的数学公式（折算月均成本、每 100GB 单位流量成本），并将「周期重置套餐」与「一次性不限时流量包」分列统计。我们不人为编造 9.8/10 类主观总分，也不因商业推广调整客观公式排序。</p>
+    </div>
+  </section>
+</BaseLayout>

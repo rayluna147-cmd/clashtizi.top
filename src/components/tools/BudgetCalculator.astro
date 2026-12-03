@@ -1,0 +1,232 @@
+---
+import { getAllEnrichedPlans } from '../../utils/pricing';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+const allPlans = getAllEnrichedPlans().map((p) => ({
+  planId: p.planId,
+  planName: p.planName,
+  brandName: p.brand.name,
+  brandSlug: p.brand.slug,
+  isSponsored: p.brand.isSponsored,
+  billingCycle: p.billingCycle,
+  cycleLabel: p.cycleLabel,
+  isOneTime: p.isOneTime,
+  price: p.price,
+  monthlyCost: p.monthlyCost,
+  costPer100GB: p.costPer100GB,
+  effectiveTrafficGB: p.effectiveTrafficGB,
+  deviceLimit: p.deviceLimit,
+  deviceLimitNum: p.deviceLimitNum,
+  lineType: p.brand.lineInfo.primaryType,
+  clashCompat: p.brand.clients.clashVergeRev,
+  scenarios: p.brand.scenarios,
+  originalNote: p.originalNote,
+}));
+
+const uid = compact ? 'bc-home' : 'bc-full';
+---
+
+<div class="panel" id={uid} data-budget-calc>
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0.5rem;margin-bottom:1.25rem;">
+    <div>
+      <h3 style="margin:0 0 0.2rem;">预算与需求实时筛选</h3>
+      <p style="margin:0;font-size:0.85rem;color:var(--ink-muted);">
+        基于本站真实套餐数据库筛选。周期套餐按「折算月均成本」比对，一次性不限时包单独标注总价。
+      </p>
+    </div>
+    <span class="badge badge--forest font-num" data-bc-count>共 {allPlans.length} 个套餐</span>
+  </div>
+
+  <div class="filter-bar">
+    <div class="field">
+      <label for={`${uid}-budget`}>
+        月均预算上限：<strong class="font-num" data-bc-budget-val>¥30</strong>
+      </label>
+      <input
+        id={`${uid}-budget`}
+        type="range"
+        min="10"
+        max="100"
+        step="5"
+        value="30"
+        data-bc-budget
+      />
+    </div>
+
+    <div class="field">
+      <label for={`${uid}-traffic`}>最低流量需求</label>
+      <select id={`${uid}-traffic`} data-bc-traffic>
+        <option value="0">不限流量</option>
+        <option value="60">60GB 及以上</option>
+        <option value="100" selected>100GB 及以上</option>
+        <option value="200">200GB 及以上</option>
+        <option value="500">500GB 及以上</option>
+        <option value="1000">1TB (1000GB) 及以上</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for={`${uid}-cycle`}>计费周期</label>
+      <select id={`${uid}-cycle`} data-bc-cycle>
+        <option value="all">全部周期</option>
+        <option value="monthly">仅月付（低风险优先）</option>
+        <option value="yearly">仅年付</option>
+        <option value="one_time">仅一次性/不限时包</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for={`${uid}-scenario`}>主要使用场景</label>
+      <select id={`${uid}-scenario`} data-bc-scenario>
+        <option value="all">全部场景</option>
+        <option value="ai">AI 工具（ChatGPT/Claude/Gemini）</option>
+        <option value="streaming">流媒体（YouTube/Netflix）</option>
+        <option value="multi-device">多设备同时在线</option>
+        <option value="backup">低频防失联备用</option>
+        <option value="beginner">新手入门</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for={`${uid}-sort`}>排序方式</label>
+      <select id={`${uid}-sort`} data-bc-sort>
+        <option value="unit">每 100GB 成本从低到高</option>
+        <option value="price">月均/总价从低到高</option>
+        <option value="traffic">流量额度从高到低</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table data-table--stack">
+      <thead>
+        <tr>
+          <th>品牌 / 套餐</th>
+          <th>周期</th>
+          <th>月均 / 总价</th>
+          <th>流量</th>
+          <th>每 100GB</th>
+          <th>线路与兼容</th>
+          <th>详情</th>
+        </tr>
+      </thead>
+      <tbody data-bc-tbody></tbody>
+    </table>
+  </div>
+
+  <p data-bc-empty hidden style="margin:1.25rem 0 0;padding:1rem;background:var(--bg-surface);font-size:0.9rem;color:var(--ink-secondary);">
+    当前条件下暂无完全匹配的公开套餐。建议适当提高预算上限、放宽流量档位或切换为「全部周期」。
+  </p>
+
+  <script type="application/json" data-bc-data set:html={JSON.stringify(allPlans)} />
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-budget-calc]').forEach((root) => {
+    const raw = root.querySelector<HTMLScriptElement>('[data-bc-data]')?.textContent;
+    if (!raw) return;
+    const plans = JSON.parse(raw) as Array<{
+      planName: string;
+      brandName: string;
+      brandSlug: string;
+      isSponsored: boolean;
+      billingCycle: string;
+      cycleLabel: string;
+      isOneTime: boolean;
+      price: number;
+      monthlyCost: number | null;
+      costPer100GB: number | null;
+      effectiveTrafficGB: number;
+      lineType: string;
+      clashCompat: string;
+      scenarios: string[];
+    }>;
+
+    const budgetEl = root.querySelector<HTMLInputElement>('[data-bc-budget]');
+    const budgetValEl = root.querySelector<HTMLElement>('[data-bc-budget-val]');
+    const trafficEl = root.querySelector<HTMLSelectElement>('[data-bc-traffic]');
+    const cycleEl = root.querySelector<HTMLSelectElement>('[data-bc-cycle]');
+    const scenarioEl = root.querySelector<HTMLSelectElement>('[data-bc-scenario]');
+    const sortEl = root.querySelector<HTMLSelectElement>('[data-bc-sort]');
+    const tbody = root.querySelector<HTMLTableSectionElement>('[data-bc-tbody]');
+    const countEl = root.querySelector<HTMLElement>('[data-bc-count]');
+    const emptyEl = root.querySelector<HTMLElement>('[data-bc-empty]');
+
+    if (!budgetEl || !trafficEl || !cycleEl || !scenarioEl || !sortEl || !tbody) return;
+
+    const fmtYuan = (n: number | null) =>
+      n === null ? '—' : `¥${n.toFixed(2).replace(/\.00$/, '')}`;
+
+    const render = () => {
+      const maxBudget = Number(budgetEl.value);
+      if (budgetValEl) budgetValEl.textContent = maxBudget >= 100 ? '¥100+' : `¥${maxBudget}`;
+      const minTraffic = Number(trafficEl.value);
+      const cycle = cycleEl.value;
+      const scenario = scenarioEl.value;
+      const sortBy = sortEl.value;
+
+      let filtered = plans.filter((p) => {
+        const refPrice = p.isOneTime ? p.price : (p.monthlyCost ?? p.price);
+        if (maxBudget < 100 && refPrice > maxBudget) return false;
+        if (p.effectiveTrafficGB < minTraffic) return false;
+        if (cycle === 'monthly' && p.billingCycle !== 'monthly') return false;
+        if (cycle === 'yearly' && p.billingCycle !== 'yearly') return false;
+        if (cycle === 'one_time' && !p.isOneTime) return false;
+        if (scenario !== 'all' && !p.scenarios.includes(scenario)) return false;
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortBy === 'price') {
+          return (a.monthlyCost ?? a.price) - (b.monthlyCost ?? b.price);
+        }
+        if (sortBy === 'traffic') {
+          return b.effectiveTrafficGB - a.effectiveTrafficGB;
+        }
+        return (a.costPer100GB ?? 999) - (b.costPer100GB ?? 999);
+      });
+
+      if (countEl) countEl.textContent = `匹配 ${filtered.length} 个套餐`;
+      if (emptyEl) emptyEl.hidden = filtered.length > 0;
+
+      tbody.innerHTML = filtered
+        .map((p) => {
+          const trafficText =
+            p.effectiveTrafficGB >= 1000
+              ? `${p.effectiveTrafficGB / 1000}TB${p.isOneTime ? ' 总量' : '/月'}`
+              : `${p.effectiveTrafficGB}GB${p.isOneTime ? ' 总量' : '/月'}`;
+          const priceText = p.isOneTime
+            ? `${fmtYuan(p.price)}（总价）`
+            : `${fmtYuan(p.monthlyCost)}/月`;
+          const sponsorTag = p.isSponsored
+            ? '<span class="badge badge--sponsored" style="margin-left:0.35rem;">合作</span>'
+            : '';
+
+          return `
+            <tr>
+              <td data-label="品牌 / 套餐">
+                <div style="font-weight:600;"><a href="/brands/${p.brandSlug}/">${p.brandName}</a>${sponsorTag}</div>
+                <div style="font-size:0.78rem;color:var(--ink-muted);">${p.planName}</div>
+              </td>
+              <td data-label="周期"><span class="badge">${p.cycleLabel}</span></td>
+              <td data-label="月均 / 总价" class="font-num" style="font-weight:600;">${priceText}</td>
+              <td data-label="流量" class="font-num">${trafficText}</td>
+              <td data-label="每 100GB" class="font-num" style="color:var(--brand-forest);font-weight:600;">${fmtYuan(p.costPer100GB)}</td>
+              <td data-label="线路与兼容" style="font-size:0.8rem;">${p.lineType} · ${p.clashCompat}</td>
+              <td data-label="详情"><a href="/brands/${p.brandSlug}/" class="btn btn--ghost btn--sm">查看</a></td>
+            </tr>
+          `;
+        })
+        .join('');
+    };
+
+    [budgetEl, trafficEl, cycleEl, scenarioEl, sortEl].forEach((el) =>
+      el.addEventListener('input', render)
+    );
+    render();
+  });
+</script>

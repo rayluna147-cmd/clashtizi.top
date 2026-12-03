@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import BrandCard from '../../components/brand/BrandCard.astro';
+import { BRANDS } from '../../data/brands';
+
+export function getStaticPaths() {
+  return [
+    {
+      params: { scenario: 'ai' },
+      props: {
+        key: 'ai' as const,
+        kicker: 'AI 生产力场景',
+        title: 'AI 梯子推荐 — ChatGPT / Claude / Gemini 节点选择与防风控',
+        description: '解析使用 ChatGPT、Claude 与 Gemini 对节点地区（美/日/新/英）、IP 纯净度与低延迟的要求，筛选相关品牌档案。',
+        h1: 'AI 工具专用机场选型：ChatGPT、Claude 与 Gemini',
+        directAnswer:
+          '使用 AI 工具通常不需要极大流量（纯文字每月 10–30GB 即可），但对「非香港地区落地（优先美国、日本、新加坡、英国）」与「IP 纯净度」要求较高。建议在 Clash 规则组中为 OpenAI / Anthropic / Google AI 单独指定干净的固定地区节点，不要开启自动频繁切换。',
+      },
+    },
+    {
+      params: { scenario: 'streaming' },
+      props: {
+        key: 'streaming' as const,
+        kicker: '流媒体影音场景',
+        title: '流媒体机场推荐 — YouTube 4K / Netflix / Disney+ 套餐分析',
+        description: '从晚高峰带宽、200GB–500GB 流量档位与节点倍率出发，整理适合观看 Netflix 与 YouTube 4K 的机场档案。',
+        h1: '流媒体机场选型：兼顾晚高峰速率与流量成本',
+        directAnswer:
+          '1080P 视频约 1.8GB/小时，4K 视频可达 7GB/小时。影音用户应优先考虑 150GB–500GB 档位、晚高峰稳定且采用 1x 常规倍率节点的套餐，避免在高倍率节点下长时间观看 4K。',
+      },
+    },
+    {
+      params: { scenario: 'multi-device' },
+      props: {
+        key: 'multi-device' as const,
+        kicker: '多设备并发场景',
+        title: '多设备机场推荐 — 手机、电脑、平板同时在线不限设备数对比',
+        description: '整理公开资料标注不限设备数或支持 5 台以上并发的机场档案，并附 Clash Verge Rev + FlClash 多端同步建议。',
+        h1: '多设备机场选型：核对并发限制与跨端同步',
+        directAnswer:
+          '同时使用手机、电脑、平板或软路由时，务必先核对套餐的「在线设备数限制」。若希望在 Windows/macOS 与 Android 间共享一套订阅与分流规则，推荐搭配 Clash Verge Rev 与支持 WebDAV 同步的 FlClash。',
+      },
+    },
+  ];
+}
+
+const { scenario } = Astro.params;
+const { key, kicker, title, description, h1, directAnswer } = Astro.props;
+const matchedBrands = BRANDS.filter((b) => b.scenarios.includes(key));
+---
+
+<BaseLayout title={title} description={description} canonicalPath={`/scenarios/${scenario}/`}>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '使用场景', href: '/scenarios/' }, { label: kicker }]} />
+      <div class="kicker">{kicker}</div>
+      <h1>{h1}</h1>
+      <p class="lead">{description}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="direct-answer">
+        <div class="direct-answer__label">场景核心结论</div>
+        <p>{directAnswer}</p>
+      </div>
+
+      <h2 style="margin-bottom:1.25rem;">本场景关联品牌档案（共 {matchedBrands.length} 家）</h2>
+      <div class="grid-2">
+        {matchedBrands.map((brand) => (
+          <BrandCard brand={brand} />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

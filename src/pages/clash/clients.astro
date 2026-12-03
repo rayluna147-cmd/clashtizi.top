@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+
+const clients = [
+  {
+    name: 'Clash Verge Rev',
+    platforms: 'Windows / macOS / Linux',
+    core: 'Mihomo（原 Clash.Meta）',
+    strengths: '桌面端当前最主流选择。支持完整 YAML 覆写（Override）、脚本合并、TUN 虚拟网卡与现代协议（VLESS-Reality、Hysteria2）。',
+    bestFor: 'Windows 与 macOS 桌面主力用户',
+  },
+  {
+    name: 'FlClash',
+    platforms: 'Android / Windows / macOS / Linux',
+    core: 'Mihomo',
+    strengths: '现代化 Material 风格界面，对移动端导入订阅极友好，内置 WebDAV 云同步，适合电脑与手机共用一套配置。',
+    bestFor: '安卓用户及需要跨端同步的多设备用户',
+  },
+  {
+    name: 'Mihomo（核心生态 / Mihomo Party）',
+    platforms: '全平台',
+    core: 'Mihomo 原生内核',
+    strengths: '作为当前 Clash 生态的底层标准制定者，对最新协议、高级 DNS 分流与 GEOSITE/GEOIP 规则支持最及时。',
+    bestFor: '需要深度自定义分流规则的进阶用户',
+  },
+];
+---
+
+<BaseLayout
+  title="Clash 主流客户端指南 — Clash Verge Rev、FlClash 与 Mihomo"
+  description="原版 Clash 停更后如何选择安全、活跃维护的客户端？对比 Clash Verge Rev、FlClash 与 Mihomo 生态的平台支持与适用人群。"
+  canonicalPath="/clash/clients/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Clash 专区', href: '/clash/' }, { label: '主流客户端指南' }]} />
+      <div class="kicker">客户端选型</div>
+      <h1>现代化 Clash 客户端推荐与对比</h1>
+      <p class="lead">请通过官方开源仓库获取安装包，切勿在来路不明的中文下载站下载二次打包客户端。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="stack-md">
+        {clients.map((c) => (
+          <article class="panel panel--featured">
+            <div class="cluster" style="justify-content:space-between;margin-bottom:0.5rem;">
+              <h2 style="margin:0;font-size:1.35rem;">{c.name}</h2>
+              <span class="badge badge--forest">{c.platforms}</span>
+            </div>
+            <div style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.75rem;">
+              底层内核：{c.core} · 适合：{c.bestFor}
+            </div>
+            <p style="margin:0;font-size:0.94rem;">{c.strengths}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

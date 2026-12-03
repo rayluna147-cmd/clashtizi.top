@@ -1,0 +1,125 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/common/Breadcrumbs.astro';
+import { BRANDS } from '../data/brands';
+
+const articles = await getCollection('articles', ({ data }) => !data.draft);
+const guides = await getCollection('guides', ({ data }) => !data.draft);
+const reviews = await getCollection('reviews', ({ data }) => !data.draft);
+const comparisons = await getCollection('comparisons', ({ data }) => !data.draft);
+---
+
+<BaseLayout
+  title="HTML 网站地图 — CLASHTIZI.TOP 全站栏目与页面索引"
+  description="按栏目完整列出 Clash 梯子优选（clashtizi.top）所有公开静态页面，与 XML Sitemap 保持一致。"
+  canonicalPath="/sitemap/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '网站地图' }]} />
+      <div class="kicker">全站索引</div>
+      <h1>HTML 网站地图</h1>
+      <p class="lead">本页面按栏目列出全站所有可索引公开 URL。搜索引擎爬虫可同步访问 <a href="/sitemap-index.xml">/sitemap-index.xml</a>。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container grid-3">
+      <div class="panel">
+        <h2 style="font-size:1.15rem;">机场推荐与排行榜</h2>
+        <ul style="padding-left:1.1rem;font-size:0.9rem;">
+          <li><a href="/">首页</a></li>
+          <li><a href="/recommend/">机场推荐总览</a></li>
+          <li><a href="/recommend/value/">性价比机场</a></li>
+          <li><a href="/recommend/cheap/">便宜机场推荐</a></li>
+          <li><a href="/recommend/stable/">稳定机场推荐</a></li>
+          <li><a href="/recommend/beginner/">新手入门推荐</a></li>
+          <li><a href="/ranking/">综合排行榜</a></li>
+          <li><a href="/ranking/monthly/">月付机场榜</a></li>
+          <li><a href="/ranking/yearly/">年付机场榜</a></li>
+          <li><a href="/ranking/lifetime/">一次性不限时榜</a></li>
+          <li><a href="/ranking/high-traffic/">大流量机场榜</a></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h2 style="font-size:1.15rem;">预算、流量与工具</h2>
+        <ul style="padding-left:1.1rem;font-size:0.9rem;">
+          <li><a href="/budget/">预算选型中心</a></li>
+          <li><a href="/budget/under-10/">10 元以内机场</a></li>
+          <li><a href="/budget/under-20/">20 元以内机场</a></li>
+          <li><a href="/budget/under-30/">30 元以内机场</a></li>
+          <li><a href="/budget/under-50/">50 元以内机场</a></li>
+          <li><a href="/traffic/">流量专题中心</a></li>
+          <li><a href="/traffic/60gb/">60GB 档位</a></li>
+          <li><a href="/traffic/100gb/">100GB 档位</a></li>
+          <li><a href="/traffic/200gb/">200GB 档位</a></li>
+          <li><a href="/traffic/500gb/">500GB 档位</a></li>
+          <li><a href="/traffic/1tb/">1TB 档位</a></li>
+          <li><a href="/tools/">工具箱总览</a></li>
+          <li><a href="/tools/budget-calculator/">预算选型计算器</a></li>
+          <li><a href="/tools/traffic-calculator/">流量计算器</a></li>
+          <li><a href="/tools/plan-comparison/">套餐比较工具</a></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h2 style="font-size:1.15rem;">场景、Clash 专区与政策</h2>
+        <ul style="padding-left:1.1rem;font-size:0.9rem;">
+          <li><a href="/scenarios/">使用场景总览</a></li>
+          <li><a href="/scenarios/ai/">AI 工具场景</a></li>
+          <li><a href="/scenarios/streaming/">流媒体场景</a></li>
+          <li><a href="/scenarios/multi-device/">多设备场景</a></li>
+          <li><a href="/clash/">Clash 专区</a></li>
+          <li><a href="/clash/subscription/">Clash 订阅格式</a></li>
+          <li><a href="/clash/compatibility/">Clash 兼容矩阵</a></li>
+          <li><a href="/clash/clients/">主流客户端指南</a></li>
+          <li><a href="/clash/troubleshooting/">订阅故障排查</a></li>
+          <li><a href="/about/">关于本站</a></li>
+          <li><a href="/editorial-policy/">编辑政策</a></li>
+          <li><a href="/disclosure/">推广披露</a></li>
+          <li><a href="/privacy/">隐私政策</a></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h2 style="font-size:1.15rem;">品牌数据库（{BRANDS.length}）</h2>
+        <ul style="padding-left:1.1rem;font-size:0.9rem;">
+          <li><a href="/brands/">品牌数据库总览</a></li>
+          {BRANDS.map((b) => (
+            <li><a href={`/brands/${b.slug}/`}>{b.name}（{b.englishName}）</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h2 style="font-size:1.15rem;">评测、对比与指南</h2>
+        <ul style="padding-left:1.1rem;font-size:0.9rem;">
+          <li><a href="/reviews/">深度评测中心</a></li>
+          {reviews.map((r) => (
+            <li><a href={`/reviews/${r.data.slug ?? r.id}/`}>{r.data.title}</a></li>
+          ))}
+          <li><a href="/compare/">套餐对比中心</a></li>
+          {comparisons.map((c) => (
+            <li><a href={`/compare/${c.data.slug ?? c.id}/`}>{c.data.title}</a></li>
+          ))}
+          <li><a href="/guides/">选购指南中心</a></li>
+          {guides.map((g) => (
+            <li><a href={`/guides/${g.data.slug ?? g.id}/`}>{g.data.title}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h2 style="font-size:1.15rem;">知识文章（{articles.length}）</h2>
+        <ul style="padding-left:1.1rem;font-size:0.9rem;">
+          <li><a href="/articles/">知识文章总览</a></li>
+          {articles.map((a) => (
+            <li><a href={`/articles/${a.data.slug ?? a.id}/`}>{a.data.title}</a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

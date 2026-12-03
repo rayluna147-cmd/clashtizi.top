@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import PlanTable from '../../components/pricing/PlanTable.astro';
+import { BRANDS, type BrandRecord } from '../../data/brands';
+import { getSourcesByBrand, SOURCE_CATEGORY_LABEL } from '../../data/brand-sources';
+import { SITE_CONFIG } from '../../data/site-config';
+import { getAllEnrichedPlans, getBrandTransparencySummary, formatYuan } from '../../utils/pricing';
+
+export function getStaticPaths() {
+  return BRANDS.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: BrandRecord;
+}
+
+const { brand } = Astro.props;
+const brandPlans = getAllEnrichedPlans().filter((p) => p.brandId === brand.id);
+const sources = getSourcesByBrand(brand.id);
+const summary = getBrandTransparencySummary(brand);
+---
+
+<BaseLayout
+  title={`${brand.name}（综合第 ${brand.rank} 名）品牌档案、折前套餐价格与优惠码 ${brand.couponCode}`}
+  description={`${brand.name} 品牌档案：折前月付价格、每月流量、专属优惠码 ${brand.couponCode}、直达入口与 Clash 兼容性记录。`}
+  canonicalPath={`/brands/${brand.slug}/`}
+  modifiedTime={brand.updatedAt}
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '品牌数据库', href: '/brands/' }, { label: brand.name }]} />
+      <div class="page-masthead__grid">
+        <div>
+          <div class="cluster" style="margin-bottom:0.75rem;">
+            <span class="badge badge--forest font-num">综合排名第 {brand.rank} 名</span>
+            <span class="badge badge--sponsored font-num">专属优惠码：{brand.couponCode}</span>
+            <span class="badge">{brand.verificationStatus}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:1rem;margin-bottom:0.75rem;">
+            <div class="brand-monogram" style="width:56px;height:56px;font-size:1.25rem;" aria-hidden="true">
+              {brand.monogram}
+            </div>
+            <div>
+              <h1 style="margin:0;">{brand.name}</h1>
+              <div class="font-editorial-en" style="font-size:1rem;color:var(--ink-muted);">{brand.englishName}</div>
+            </div>
+          </div>
+          <p class="lead">{brand.summary}</p>
+        </div>
+
+        <aside class="page-masthead__meta stack-sm">
+          <div><strong>综合顺位：</strong>第 {brand.rank} 名 / 共 {BRANDS.length} 家</div>
+          <div><strong>专属优惠码：</strong><code class="font-num" style="font-weight:700;color:var(--brand-forest);">{brand.couponCode}</code></div>
+          <div><strong>资料来源：</strong>{SOURCE_CATEGORY_LABEL[brand.dataSource]}</div>
+          <div><strong>档案更新：</strong><span class="font-num">{brand.updatedAt}</span></div>
+          <div class="cluster" style="margin-top:0.5rem;">
+            <a
+              href={brand.affiliateUrl}
+              target="_blank"
+              rel="noopener noreferrer sponsored nofollow"
+              class="btn btn--primary btn--sm"
+            >
+              前往 {brand.name} 官网 ↗
+            </a>
+            <a href={`/reviews/${brand.reviewSlug}/`} class="btn btn--secondary btn--sm">阅读深度评测</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="direct-answer" style="margin-bottom:2rem;">
+        <div class="direct-answer__label">为什么排在第 {brand.rank} 名？</div>
+        <p>{brand.rankReason}</p>
+      </div>
+
+      <div class="panel--disclosure" style="margin-bottom:2rem;">
+        <strong>推广与优惠码说明：</strong>{SITE_CONFIG.primaryPromotion.disclosureText}
+        下单 {brand.name} 时请在结算页填入专属优惠码 <strong class="font-num">{brand.couponCode}</strong>。
+      </div>
+
+      <div class="grid-4" style="margin-bottom:2.5rem;">
+        <div class="panel panel--tinted">
+          <div style="font-size:0.78rem;color:var(--ink-muted);">综合排名</div>
+          <div class="font-num" style="font-size:1.65rem;font-weight:600;color:var(--brand-forest);">第 {brand.rank} 名</div>
+        </div>
+        <div class="panel panel--tinted">
+          <div style="font-size:0.78rem;color:var(--ink-muted);">折前月付起步</div>
+          <div class="font-num" style="font-size:1.65rem;font-weight:600;color:var(--brand-forest);">
+            {summary.minMonthlyCost !== null ? `${formatYuan(summary.minMonthlyCost)}/月` : '—'}
+          </div>
+        </div>
+        <div class="panel panel--tinted">
+          <div style="font-size:0.78rem;color:var(--ink-muted);">每 100GB 折前成本</div>
+          <div class="font-num" style="font-size:1.65rem;font-weight:600;color:var(--brand-forest);">
+            {summary.bestUnitCost && summary.bestUnitCost < Infinity ? formatYuan(summary.bestUnitCost) : '—'}
+          </div>
+        </div>
+        <div class="panel panel--tinted">
+          <div style="font-size:0.78rem;color:var(--ink-muted);">专属优惠码</div>
+          <div class="font-num" style="font-size:1.45rem;font-weight:600;color:var(--accent-bronze-dark);margin-top:0.15rem;">
+            {brand.couponCode}
+          </div>
+        </div>
+      </div>
+
+      <h2 style="margin-bottom:1rem;">{brand.name} 实录套餐与单价表</h2>
+      <PlanTable plans={brandPlans} caption={`${brand.name} 公开套餐表`} />
+
+      <div class="grid-2" style="margin-top:2.5rem;">
+        <div class="panel">
+          <h3>核心亮点</h3>
+          <ul style="margin:0;padding-left:1.2rem;font-size:0.92rem;color:var(--ink-secondary);">
+            {brand.editorial.pros.map((item) => <li style="margin-bottom:0.45rem;">{item}</li>)}
+          </ul>
+          <h3 style="margin-top:1.5rem;">更适合谁买</h3>
+          <ul style="margin:0;padding-left:1.2rem;font-size:0.92rem;color:var(--ink-secondary);">
+            {brand.editorial.suitableFor.map((item) => <li style="margin-bottom:0.45rem;">{item}</li>)}
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h3>局限与理性提醒</h3>
+          <ul style="margin:0;padding-left:1.2rem;font-size:0.92rem;color:var(--ink-secondary);">
+            {brand.editorial.limitations.map((item) => <li style="margin-bottom:0.45rem;">{item}</li>)}
+          </ul>
+          <h3 style="margin-top:1.5rem;">价格与流量拆解</h3>
+          <p style="font-size:0.9rem;"><strong>价格账：</strong>{brand.editorial.priceAnalysis}</p>
+          <p style="font-size:0.9rem;margin-bottom:0;"><strong>流量账：</strong>{brand.editorial.trafficAnalysis}</p>
+        </div>
+      </div>
+
+      <div class="panel panel--tinted" style="margin-top:2rem;">
+        <h3 style="font-size:1.05rem;">资料来源与核验记录</h3>
+        {sources.map((src) => (
+          <div style="font-size:0.875rem;color:var(--ink-secondary);margin-bottom:0.75rem;">
+            <span class="badge">{SOURCE_CATEGORY_LABEL[src.category]}</span>
+            <span class="font-num" style="margin-left:0.5rem;color:var(--ink-muted);">核验日期：{src.checkedAt}</span>
+            <p style="margin:0.4rem 0 0.2rem;">{src.summary}</p>
+            {src.conflictNote && (
+              <div style="font-size:0.8rem;color:var(--status-caution);margin-top:0.25rem;">
+                备注：{src.conflictNote}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到（404）"
+  description="您访问的页面不存在或已移动，可返回首页或使用站内搜索查找所需品牌与套餐资料。"
+  canonicalPath="/404/"
+  noindex={true}
+>
+  <section class="section" style="padding-block: 6rem;">
+    <div class="container container--narrow" style="text-align:center;">
+      <div class="font-editorial-en" style="font-size:4.5rem;font-weight:700;color:var(--accent-bronze);line-height:1;">
+        404
+      </div>
+      <h1 style="margin-top:0.75rem;">未找到您访问的页面</h1>
+      <p class="lead" style="margin-inline:auto;margin-bottom:2rem;">
+        该链接可能已调整或输入有误。您可以返回首页、检索品牌数据库，或直接使用预算选型计算器。
+      </p>
+      <div class="cluster" style="justify-content:center;">
+        <a href="/" class="btn btn--primary">返回首页</a>
+        <a href="/brands/" class="btn btn--secondary">品牌数据库</a>
+        <a href="/search/" class="btn btn--ghost">站内搜索</a>
+        <a href="/sitemap/" class="btn btn--ghost">网站地图</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

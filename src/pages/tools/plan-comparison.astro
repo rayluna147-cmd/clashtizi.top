@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import PlanComparisonTool from '../../components/tools/PlanComparisonTool.astro';
+---
+
+<BaseLayout
+  title="机场套餐比较工具 — 多品牌套餐参数并排对比"
+  description="自由选择 2 至 3 个机场套餐并排比较参考价格、折算月均成本、每 100GB 成本、设备上限、线路与 Clash 客户端支持。"
+  canonicalPath="/tools/plan-comparison/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '选型工具', href: '/tools/' }, { label: '套餐比较工具' }]} />
+      <div class="kicker">交互工具 · 03</div>
+      <h1>机场套餐横向比较器</h1>
+      <p class="lead">把不同品牌的月付、年付或不限时套餐放在同一张表中核对关键参数。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <PlanComparisonTool />
+    </div>
+  </section>
+</BaseLayout>

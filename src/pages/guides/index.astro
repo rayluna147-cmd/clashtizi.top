@@ -1,0 +1,46 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+
+const guides = await getCollection('guides', ({ data }) => !data.draft);
+---
+
+<BaseLayout
+  title="机场选购指南中心 — 价格机制、流量计算、线路科普与方法论"
+  description="系统学习机场选购核心知识：新手避坑、套餐定价结构、流量与倍率计算、IEPL/IPLC/BGP 线路科普及五维选型方法论。"
+  canonicalPath="/guides/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '选购指南' }]} />
+      <div class="kicker">知识出版物</div>
+      <h1>机场消费与选购指南</h1>
+      <p class="lead">
+        买对之前先看懂规则。本栏目系统拆解价格、流量、线路与计费周期四个底层维度，建立不依赖任何单一榜单的独立判断力。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-2">
+        {guides.map((g, idx) => (
+          <article class="panel panel--featured">
+            <div class="cluster" style="justify-content:space-between;margin-bottom:0.65rem;">
+              <span class="kicker" style="margin:0;">指南 0{idx + 1} · {g.data.category}</span>
+              <span class="font-num" style="font-size:0.78rem;color:var(--ink-muted);">约 {g.data.readingMinutes} 分钟</span>
+            </div>
+            <h2 style="font-size:1.3rem;margin-bottom:0.5rem;">
+              <a href={`/guides/${g.data.slug ?? g.id}/`} style="color:var(--ink-primary);">
+                {g.data.title}
+              </a>
+            </h2>
+            <p style="font-size:0.9rem;margin-bottom:1rem;">{g.data.description}</p>
+            <a href={`/guides/${g.data.slug ?? g.id}/`} class="btn btn--secondary btn--sm">阅读完整指南 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

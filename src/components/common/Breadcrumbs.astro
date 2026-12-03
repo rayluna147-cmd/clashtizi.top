@@ -1,0 +1,42 @@
+---
+import { SITE_CONFIG } from '../../data/site-config';
+import JsonLd from '../seo/JsonLd.astro';
+
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+const allItems: BreadcrumbItem[] = [{ label: '首页', href: '/' }, ...items];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: allItems.map((item, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: item.label,
+    ...(item.href ? { item: `${SITE_CONFIG.url}${item.href}` } : {}),
+  })),
+};
+---
+
+<nav class="breadcrumbs" aria-label="面包屑导航">
+  {allItems.map((item, index) => (
+    <>
+      {index > 0 && <span class="breadcrumbs__sep" aria-hidden="true">/</span>}
+      {item.href && index < allItems.length - 1 ? (
+        <a href={item.href}>{item.label}</a>
+      ) : (
+        <span aria-current="page">{item.label}</span>
+      )}
+    </>
+  ))}
+</nav>
+
+<JsonLd data={breadcrumbSchema} />

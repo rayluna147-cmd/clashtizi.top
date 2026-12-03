@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import BrandCard from '../../components/brand/BrandCard.astro';
+import PlanTable from '../../components/pricing/PlanTable.astro';
+import { BRANDS } from '../../data/brands';
+import { getAllEnrichedPlans } from '../../utils/pricing';
+
+export function getStaticPaths() {
+  return [
+    {
+      params: { type: 'value' },
+      props: {
+        title: '性价比机场推荐 — 18元百G主力首选光年梯与极连云',
+        description: '聚焦每 100GB 折前单位成本最低的性价比主力，重点对比第 1 名光年梯（¥18/120GB）与第 2 名极连云（¥18/100GB）。',
+        kicker: '性价比选型专题',
+        h1: '性价比机场推荐：18 元档为什么最值得先看',
+        directAnswer:
+          '算单位流量成本最直观：光年梯折前 ¥18/月 给 120GB（每 100GB 只要 ¥15，优惠码 GNT80），极连云折前 ¥18/月 给 100GB（每 100GB ¥18，优惠码 JLY888）。相比 15 元 50GB 档只多花 3 块钱，流量却直接翻倍。',
+        brandIds: ['guangnianti', 'jilianyun', 'kexinyun', 'bianyuan'],
+      },
+    },
+    {
+      params: { type: 'cheap' },
+      props: {
+        title: '便宜机场推荐 — 15元低门槛月付快狸、速界与可信云',
+        description: '整理折前 ¥15/月 起步的平价轻度月付机场（快狸、速界、可信云），附对应优惠码与选购建议。',
+        kicker: '低预算选型专题',
+        h1: '便宜机场推荐：15 元以内轻度月付怎么挑',
+        directAnswer:
+          '如果预算卡死在 15 元、每个月只用来查资料和聊 AI（50–60GB 内），快狸（码 kl888）、速界（码 sujie888）和可信云（码 kxy80）都能把绝对月费压到最低；如果能多出 3 元预算，还是优先看光年梯 120GB。',
+        brandIds: ['kuaili', 'sujie', 'kexinyun', 'guangnianti'],
+      },
+    },
+    {
+      params: { type: 'stable' },
+      props: {
+        title: '稳定主力机场推荐 — 百G流量梯队横向对比',
+        description: '面向日常办公、AI 与稳定影音用户，整理 100GB–120GB 档位主力品牌（光年梯、极连云、边缘节点）。',
+        kicker: '主力稳定专题',
+        h1: '稳定主力机场推荐：100GB+ 档位组合思路',
+        directAnswer:
+          '当主力用最怕月底流量告急和单点失联。建议在光年梯（120GB）、极连云（100GB）和边缘节点（100GB）里先挑一家月付主力，再搭一家 15 元档备用，比盲目买单家大额年付更稳妥。',
+        brandIds: ['guangnianti', 'jilianyun', 'bianyuan'],
+      },
+    },
+    {
+      params: { type: 'beginner' },
+      props: {
+        title: '新手入门机场推荐 — 第一次买 Clash 梯子怎么选',
+        description: '面向首次接触 Clash 客户端的新手，直接按 15–18 元月付低试错门槛给出清晰选择。',
+        kicker: '新手入门专题',
+        h1: '新手第一次买 Clash 梯子怎么选？',
+        directAnswer:
+          '新手不用把事情搞复杂：日常会看视频就选第 1 名光年梯（¥18/120GB，码 GNT80）或第 2 名极连云（¥18/100GB，码 JLY888）；纯查资料不看视频就选第 3 名快狸（¥15/50GB，码 kl888），先买 1 个月体验最稳。',
+        brandIds: ['guangnianti', 'jilianyun', 'kuaili', 'sujie'],
+      },
+    },
+  ];
+}
+
+const { type } = Astro.params;
+const { title, description, kicker, h1, directAnswer, brandIds } = Astro.props;
+
+const selectedBrands = BRANDS.filter((b) => brandIds.includes(b.id)).sort((a, b) => a.rank - b.rank);
+const selectedPlans = getAllEnrichedPlans()
+  .filter((p) => brandIds.includes(p.brandId))
+  .sort((a, b) => a.brand.rank - b.brand.rank);
+---
+
+<BaseLayout title={title} description={description} canonicalPath={`/recommend/${type}/`}>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '机场推荐', href: '/recommend/' }, { label: kicker }]} />
+      <div class="kicker">{kicker}</div>
+      <h1>{h1}</h1>
+      <p class="lead">{description}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="direct-answer">
+        <div class="direct-answer__label">直接结论</div>
+        <p>{directAnswer}</p>
+      </div>
+
+      <h2 style="margin-bottom:1.25rem;">本专题入选品牌（按综合排名排序）</h2>
+      <div class="grid-2" style="margin-bottom:3rem;">
+        {selectedBrands.map((brand) => (
+          <BrandCard brand={brand} />
+        ))}
+      </div>
+
+      <h2 style="margin-bottom:1rem;">套餐价格与优惠码一览表</h2>
+      <PlanTable plans={selectedPlans} showRank={true} caption={`${kicker}套餐对比表`} />
+
+      <div class="cluster" style="margin-top:2rem;">
+        <a href="/tools/budget-calculator/" class="btn btn--primary">打开预算计算器</a>
+        <a href="/ranking/" class="btn btn--secondary">查看 1–6 名总榜</a>
+        <a href="/reviews/" class="btn btn--ghost">阅读全部深度评测</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,76 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+
+const articles = (await getCollection('articles', ({ data }) => !data.draft)).sort((a, b) =>
+  b.data.updatedDate.localeCompare(a.data.updatedDate)
+);
+const categories = Array.from(new Set(articles.map((a) => a.data.category)));
+---
+
+<BaseLayout
+  title="知识文章库 — 机场套餐、流量估算、Clash 订阅与风险问答"
+  description="收录 Clash 梯子优选全部中文专题文章与高频问题直接解答，涵盖机场选购、月付年付对比、100GB 流量测算与 Clash 客户端使用。"
+  canonicalPath="/articles/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '知识文章' }]} />
+      <div class="kicker">文章索引</div>
+      <h1>知识文章与高频问题解答</h1>
+      <p class="lead">
+        每篇文章均围绕明确的用户消费或技术问题展开，首段提供直接结论与量化参考，拒绝水字数。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="cluster" style="margin-bottom:1.5rem;">
+        <button type="button" class="btn btn--primary btn--sm" data-cat-btn="all">全部（{articles.length}）</button>
+        {categories.map((cat) => (
+          <button type="button" class="btn btn--ghost btn--sm" data-cat-btn={cat}>{cat}</button>
+        ))}
+      </div>
+
+      <ul class="rule-list" id="articleList">
+        {articles.map((post) => (
+          <li class="rule-list__item" data-cat-item={post.data.category}>
+            <span class="badge">{post.data.category}</span>
+            <div>
+              <a
+                href={`/articles/${post.data.slug ?? post.id}/`}
+                style="font-family:var(--font-serif-zh);font-size:1.12rem;font-weight:600;color:var(--ink-primary);"
+              >
+                {post.data.title}
+              </a>
+              <p style="margin:0.3rem 0 0;font-size:0.86rem;">{post.data.description}</p>
+            </div>
+            <span class="font-num" style="font-size:0.8rem;color:var(--ink-muted);white-space:nowrap;">
+              {post.data.updatedDate}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-cat-btn]');
+  const items = document.querySelectorAll<HTMLElement>('[data-cat-item]');
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.catBtn;
+      btns.forEach((b) => {
+        const active = b.dataset.catBtn === cat;
+        b.classList.toggle('btn--primary', active);
+        b.classList.toggle('btn--ghost', !active);
+      });
+      items.forEach((it) => {
+        it.hidden = cat !== 'all' && it.dataset.catItem !== cat;
+      });
+    });
+  });
+</script>

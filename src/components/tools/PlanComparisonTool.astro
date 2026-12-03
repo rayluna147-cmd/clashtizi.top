@@ -1,0 +1,126 @@
+---
+import { getAllEnrichedPlans } from '../../utils/pricing';
+
+const plans = getAllEnrichedPlans().map((p) => ({
+  planId: p.planId,
+  label: `${p.brand.name} — ${p.planName.replace(`${p.brand.name} · `, '')}`,
+  brandName: p.brand.name,
+  brandSlug: p.brand.slug,
+  cycleLabel: p.cycleLabel,
+  isOneTime: p.isOneTime,
+  price: p.price,
+  monthlyCost: p.monthlyCost,
+  costPer100GB: p.costPer100GB,
+  trafficText: p.isOneTime
+    ? `${p.totalTraffic}GB 总量（不按月重置）`
+    : `${p.monthlyTraffic}GB / 月`,
+  validity: p.validity,
+  deviceLimit: p.deviceLimit,
+  lineType: p.brand.lineInfo.primaryType,
+  regions: p.brand.lineInfo.regions.join('、'),
+  clashVerge: p.brand.clients.clashVergeRev,
+  mihomo: p.brand.clients.mihomo,
+  flClash: p.brand.clients.flClash,
+  note: p.originalNote,
+  updatedAt: p.updatedAt,
+}));
+---
+
+<div class="panel" id="planCompareApp">
+  <h3 style="margin-bottom:0.35rem;">多套餐并排对比器</h3>
+  <p style="font-size:0.875rem;color:var(--ink-muted);margin-bottom:1.25rem;">
+    任选 2 至 3 个具体套餐进行横向参数核对。周期套餐与不限时套餐已自动分列标注，避免错误混比。
+  </p>
+
+  <div class="filter-bar">
+    <div class="field">
+      <label for="pc-slot-1">套餐 A</label>
+      <select id="pc-slot-1" data-pc-select>
+        {plans.map((p, i) => (
+          <option value={p.planId} selected={i === 0}>{p.label}</option>
+        ))}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="pc-slot-2">套餐 B</label>
+      <select id="pc-slot-2" data-pc-select>
+        {plans.map((p, i) => (
+          <option value={p.planId} selected={i === 1}>{p.label}</option>
+        ))}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="pc-slot-3">套餐 C（可选）</label>
+      <select id="pc-slot-3" data-pc-select>
+        <option value="">不对比第三项</option>
+        {plans.map((p, i) => (
+          <option value={p.planId} selected={i === 2}>{p.label}</option>
+        ))}
+      </select>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table" id="pc-table">
+      <thead id="pc-thead"></thead>
+      <tbody id="pc-tbody"></tbody>
+    </table>
+  </div>
+
+  <script type="application/json" id="pc-data" set:html={JSON.stringify(plans)} />
+</div>
+
+<script>
+  const dataEl = document.getElementById('pc-data');
+  const thead = document.getElementById('pc-thead');
+  const tbody = document.getElementById('pc-tbody');
+  const selects = Array.from(document.querySelectorAll<HTMLSelectElement>('[data-pc-select]'));
+
+  if (dataEl && thead && tbody) {
+    const plans = JSON.parse(dataEl.textContent || '[]') as Array<Record<string, any>>;
+    const byId = new Map(plans.map((p) => [p.planId, p]));
+
+    const fmtYuan = (n: number | null) =>
+      n === null || n === undefined ? '—' : `¥${Number(n).toFixed(2).replace(/\.00$/, '')}`;
+
+    const rows: Array<{ label: string; render: (p: Record<string, any>) => string }> = [
+      { label: '计费周期', render: (p) => `<span class="badge">${p.cycleLabel}</span>` },
+      { label: '参考标价', render: (p) => `<strong class="font-num">${fmtYuan(p.price)}</strong>` },
+      { label: '折算月均成本', render: (p) => (p.isOneTime ? '一次性总价（不按月分摊）' : `<span class="font-num">${fmtYuan(p.monthlyCost)} / 月</span>`) },
+      { label: '流量额度', render: (p) => `<span class="font-num">${p.trafficText}</span>` },
+      { label: '每 100GB 单位成本', render: (p) => `<strong class="font-num" style="color:var(--brand-forest);">${fmtYuan(p.costPer100GB)}</strong>` },
+      { label: '有效期', render: (p) => p.validity },
+      { label: '设备数限制', render: (p) => p.deviceLimit },
+      { label: '线路类型', render: (p) => `<span class="badge badge--forest">${p.lineType}</span>` },
+      { label: '主要节点地区', render: (p) => p.regions },
+      { label: 'Clash Verge Rev', render: (p) => p.clashVerge },
+      { label: 'Mihomo / FlClash', render: (p) => `${p.mihomo} / ${p.flClash}` },
+      { label: '套餐原始说明', render: (p) => `<span style="font-size:0.82rem;color:var(--ink-secondary);">${p.note}</span>` },
+      { label: '品牌档案', render: (p) => `<a href="/brands/${p.brandSlug}/" class="btn btn--ghost btn--sm">查看 ${p.brandName}</a>` },
+    ];
+
+    const render = () => {
+      const selected = selects
+        .map((s) => byId.get(s.value))
+        .filter((p): p is Record<string, any> => Boolean(p));
+
+      thead.innerHTML = `<tr><th style="width:160px;">对比维度</th>${selected
+        .map((p) => `<th>${p.label}</th>`)
+        .join('')}</tr>`;
+
+      tbody.innerHTML = rows
+        .map(
+          (r) =>
+            `<tr><td style="font-weight:600;background:var(--bg-surface);">${r.label}</td>${selected
+              .map((p) => `<td>${r.render(p)}</td>`)
+              .join('')}</tr>`
+        )
+        .join('');
+    };
+
+    selects.forEach((s) => s.addEventListener('change', render));
+    render();
+  }
+</script>

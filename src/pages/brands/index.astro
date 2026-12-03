@@ -1,0 +1,176 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import BrandCard from '../../components/brand/BrandCard.astro';
+import { BRANDS } from '../../data/brands';
+import { getBrandMinMonthlyPrice, getAllEnrichedPlans } from '../../utils/pricing';
+
+const allPlans = getAllEnrichedPlans();
+const brandMeta = BRANDS.map((b) => {
+  const bPlans = allPlans.filter((p) => p.brandId === b.id);
+  return {
+    slug: b.slug,
+    line: b.lineInfo.primaryType,
+    clash: b.clients.clashVergeRev,
+    scenarios: b.scenarios,
+    cycles: Array.from(new Set(bPlans.map((p) => (p.isOneTime ? 'one_time' : p.billingCycle)))),
+    minPrice: getBrandMinMonthlyPrice(b.id) ?? (bPlans[0]?.price ?? 999),
+  };
+});
+---
+
+<BaseLayout
+  title="机场品牌数据库 — 公开资料、线路架构与 Clash 兼容性索引"
+  description="Clash 梯子优选结构化机场品牌数据库。支持按线路类型、计费周期、Clash 兼容性、使用场景与起步价实时筛选。"
+  canonicalPath="/brands/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '品牌数据库' }]} />
+      <div class="kicker">结构化品牌索引</div>
+      <h1>机场品牌数据库（共收录 {BRANDS.length} 家）</h1>
+      <p class="lead">
+        每条品牌档案均标注资料来源类别与核验时间，缺失参数明确标注待核验。可使用下方多维筛选器按线路、周期、客户端与场景过滤。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="filter-bar" id="brandFilterBar">
+        <div class="field">
+          <label for="bf-line">线路类型</label>
+          <select id="bf-line">
+            <option value="all">全部线路</option>
+            <option value="IEPL专线">IEPL 专线</option>
+            <option value="IPLC专线">IPLC 专线</option>
+            <option value="BGP中转">BGP 中转</option>
+            <option value="混合中转/专线">混合中转/专线</option>
+            <option value="CN2 GIA直连">CN2 GIA 直连</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="bf-cycle">支持周期</label>
+          <select id="bf-cycle">
+            <option value="all">全部周期</option>
+            <option value="monthly">支持月付</option>
+            <option value="yearly">支持年付</option>
+            <option value="one_time">支持一次性/不限时</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="bf-clash">Clash Verge Rev 兼容</label>
+          <select id="bf-clash">
+            <option value="all">全部</option>
+            <option value="原生支持">仅原生支持</option>
+            <option value="需订阅转换">需订阅转换</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="bf-scenario">适用场景</label>
+          <select id="bf-scenario">
+            <option value="all">全部场景</option>
+            <option value="ai">AI 工具</option>
+            <option value="streaming">流媒体</option>
+            <option value="multi-device">多设备</option>
+            <option value="backup">防失联备用</option>
+            <option value="beginner">新手入门</option>
+            <option value="budget">低预算</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="bf-price">起步参考价上限</label>
+          <select id="bf-price">
+            <option value="999">不限价格</option>
+            <option value="15">¥15 以内</option>
+            <option value="25">¥25 以内</option>
+            <option value="50">¥50 以内</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+        <span class="badge badge--forest font-num" id="bf-count">显示 {BRANDS.length} / {BRANDS.length} 个品牌</span>
+        <button type="button" class="btn btn--ghost btn--sm" id="bf-reset">重置筛选</button>
+      </div>
+
+      <div class="grid-2" id="brandGrid">
+        {BRANDS.map((brand) => (
+          <div data-brand-card={brand.slug}>
+            <BrandCard brand={brand} />
+          </div>
+        ))}
+      </div>
+
+      <p id="bf-empty" hidden class="panel panel--tinted" style="margin-top:1.5rem;">
+        当前筛选条件下没有匹配的品牌档案，请尝试放宽线路或价格上限。
+      </p>
+
+      <script type="application/json" id="brandFilterMeta" set:html={JSON.stringify(brandMeta)} />
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const metaEl = document.getElementById('brandFilterMeta');
+  if (metaEl) {
+    const meta = JSON.parse(metaEl.textContent || '[]') as Array<{
+      slug: string;
+      line: string;
+      clash: string;
+      scenarios: string[];
+      cycles: string[];
+      minPrice: number;
+    }>;
+
+    const lineEl = document.getElementById('bf-line') as HTMLSelectElement;
+    const cycleEl = document.getElementById('bf-cycle') as HTMLSelectElement;
+    const clashEl = document.getElementById('bf-clash') as HTMLSelectElement;
+    const scenEl = document.getElementById('bf-scenario') as HTMLSelectElement;
+    const priceEl = document.getElementById('bf-price') as HTMLSelectElement;
+    const countEl = document.getElementById('bf-count');
+    const emptyEl = document.getElementById('bf-empty');
+    const resetBtn = document.getElementById('bf-reset');
+
+    const applyFilter = () => {
+      const line = lineEl.value;
+      const cycle = cycleEl.value;
+      const clash = clashEl.value;
+      const scen = scenEl.value;
+      const maxPrice = Number(priceEl.value);
+
+      let visible = 0;
+      meta.forEach((m) => {
+        const match =
+          (line === 'all' || m.line === line) &&
+          (cycle === 'all' || m.cycles.includes(cycle)) &&
+          (clash === 'all' || m.clash === clash) &&
+          (scen === 'all' || m.scenarios.includes(scen)) &&
+          m.minPrice <= maxPrice;
+
+        const card = document.querySelector<HTMLElement>(`[data-brand-card="${m.slug}"]`);
+        if (card) card.hidden = !match;
+        if (match) visible++;
+      });
+
+      if (countEl) countEl.textContent = `显示 ${visible} / ${meta.length} 个品牌`;
+      if (emptyEl) emptyEl.hidden = visible > 0;
+    };
+
+    [lineEl, cycleEl, clashEl, scenEl, priceEl].forEach((el) =>
+      el?.addEventListener('change', applyFilter)
+    );
+    resetBtn?.addEventListener('click', () => {
+      lineEl.value = 'all';
+      cycleEl.value = 'all';
+      clashEl.value = 'all';
+      scenEl.value = 'all';
+      priceEl.value = '999';
+      applyFilter();
+    });
+  }
+</script>

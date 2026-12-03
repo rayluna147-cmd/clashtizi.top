@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+---
+
+<BaseLayout
+  title="Clash 订阅是什么？YAML 配置与 Base64 转换说明"
+  description="详细解释 Clash / Mihomo YAML 订阅链接的工作原理、与传统 Base64 节点订阅的区别，以及在线订阅转换的隐私注意事项。"
+  canonicalPath="/clash/subscription/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Clash 专区', href: '/clash/' }, { label: '订阅格式与导入' }]} />
+      <div class="kicker">订阅机制</div>
+      <h1>Clash 订阅格式与导入原理解析</h1>
+      <p class="lead">理解 YAML 订阅与 Base64 订阅的本质区别，避免盲目使用来路不明的第三方转换接口。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow prose">
+      <div class="direct-answer">
+        <div class="direct-answer__label">核心结论</div>
+        <p>标准 Clash 订阅是一个返回 <code>YAML</code> 配置文件的 HTTPS 链接，不仅包含节点列表（proxies），还同时下发策略组（proxy-groups）和国内外分流规则（rules）。优先选择原生下发 Clash/Mihomo 订阅的机场，可避免将订阅链接交给未知第三方在线转换。</p>
+      </div>
+
+      <h2>一、Clash YAML 订阅 vs Base64 订阅</h2>
+      <table>
+        <thead>
+          <tr><th>格式类型</th><th>内容组成</th><th>客户端适配</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Clash / Mihomo YAML</strong></td><td>节点 + 策略组 + DNS + 分流规则</td><td>Clash Verge Rev、FlClash 直接一键导入</td></tr>
+          <tr><td><strong>Base64 通用订阅</strong></td><td>仅包含加密编码后的节点 URI 列表</td><td>需经订阅转换或由支持通用订阅的客户端转换</td></tr>
+        </tbody>
+      </table>
+
+      <h2>二、订阅转换的安全提醒</h2>
+      <p>如果某些服务商（如部分海外直连服务）仅提供 Base64 链接，需要转换为 Clash YAML 时，切勿随意将包含账号密钥的订阅 URL 粘贴到搜索引擎随机找到的公共转换网站，优先使用自建 Subconverter 或客户端内置转换能力。</p>
+
+      <div class="cluster" style="margin-top:2rem;">
+        <a href="/clash/compatibility/" class="btn btn--primary">查看各品牌 Clash 兼容矩阵</a>
+        <a href="/articles/clash-verge-rev-subscription-guide/" class="btn btn--secondary">Clash Verge Rev 导入步骤</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

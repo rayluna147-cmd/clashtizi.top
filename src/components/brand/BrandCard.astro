@@ -1,0 +1,88 @@
+---
+import type { BrandRecord } from '../../data/brands';
+import { getBrandLowestPlan, formatYuan, formatTraffic } from '../../utils/pricing';
+
+interface Props {
+  brand: BrandRecord;
+  showSponsorAction?: boolean;
+}
+
+const { brand, showSponsorAction = true } = Astro.props;
+const lowestPlan = getBrandLowestPlan(brand.id);
+---
+
+<article class={brand.rank <= 2 ? 'panel panel--featured' : 'panel'}>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.75rem;margin-bottom:0.85rem;">
+    <div style="display:flex;align-items:center;gap:0.85rem;">
+      <div class="brand-monogram" aria-hidden="true">{brand.monogram}</div>
+      <div>
+        <div class="cluster" style="gap:0.4rem;margin-bottom:0.15rem;">
+          <span class="badge badge--forest font-num">第 {brand.rank} 名</span>
+          <h3 style="margin:0;font-size:1.18rem;">
+            <a href={`/brands/${brand.slug}/`} style="color:var(--ink-primary);">
+              {brand.name}
+            </a>
+          </h3>
+        </div>
+        <div style="font-size:0.78rem;color:var(--ink-muted);">{brand.positioning}</div>
+      </div>
+    </div>
+
+    <div class="cluster" style="gap:0.35rem;justify-content:flex-end;">
+      <span class="badge badge--sponsored font-num" title="下单结账时填写此优惠码">
+        优惠码：{brand.couponCode}
+      </span>
+    </div>
+  </div>
+
+  <p style="font-size:0.9rem;margin-bottom:1rem;color:var(--ink-secondary);">
+    {brand.summary}
+  </p>
+
+  <dl
+    style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.65rem 1rem;margin:0 0 1rem;padding:0.85rem;background:var(--bg-surface);border-radius:var(--radius-xs);font-size:0.82rem;"
+  >
+    <div>
+      <dt style="color:var(--ink-muted);margin-bottom:0.15rem;">折前月付参考</dt>
+      <dd style="margin:0;font-weight:600;" class="font-num">
+        {lowestPlan ? `${formatYuan(lowestPlan.price)} / 月` : '待补充'}
+      </dd>
+    </div>
+    <div>
+      <dt style="color:var(--ink-muted);margin-bottom:0.15rem;">每月流量</dt>
+      <dd style="margin:0;font-weight:600;" class="font-num">
+        {lowestPlan ? formatTraffic(lowestPlan) : '待补充'}
+      </dd>
+    </div>
+    <div>
+      <dt style="color:var(--ink-muted);margin-bottom:0.15rem;">每 100GB 折前成本</dt>
+      <dd style="margin:0;font-weight:600;color:var(--brand-forest);" class="font-num">
+        {lowestPlan?.costPer100GB ? formatYuan(lowestPlan.costPer100GB) : '—'}
+      </dd>
+    </div>
+    <div>
+      <dt style="color:var(--ink-muted);margin-bottom:0.15rem;">专属优惠码</dt>
+      <dd style="margin:0;font-weight:600;color:var(--accent-bronze-dark);" class="font-num">
+        {brand.couponCode}
+      </dd>
+    </div>
+  </dl>
+
+  <div class="cluster" style="justify-content:space-between;padding-top:0.5rem;border-top:1px solid var(--border-stone);">
+    <div class="cluster" style="gap:0.45rem;">
+      <a href={`/reviews/${brand.reviewSlug}/`} class="btn btn--ghost btn--sm">深度评测</a>
+      <a href={`/brands/${brand.slug}/`} class="btn btn--ghost btn--sm">品牌档案</a>
+    </div>
+
+    {showSponsorAction && brand.affiliateUrl && (
+      <a
+        href={brand.affiliateUrl}
+        target="_blank"
+        rel="noopener noreferrer sponsored nofollow"
+        class="btn btn--primary btn--sm"
+      >
+        直达官网 ↗
+      </a>
+    )}
+  </div>
+</article>

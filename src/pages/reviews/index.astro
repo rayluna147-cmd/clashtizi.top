@@ -1,0 +1,73 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import { BRANDS } from '../../data/brands';
+
+const brandRankMap = new Map(BRANDS.map((b) => [b.slug, b]));
+const reviews = (await getCollection('reviews', ({ data }) => !data.draft)).sort((a, b) => {
+  const rankA = brandRankMap.get(a.data.brandSlug)?.rank ?? 99;
+  const rankB = brandRankMap.get(b.data.brandSlug)?.rank ?? 99;
+  return rankA - rankB;
+});
+---
+
+<BaseLayout
+  title="机场品牌深度评测（按综合 1–6 名排序）— 真实套餐账与排名原因"
+  description="按光年梯、极连云、快狸、速界、边缘节点、可信云 1–6 名顺序深度评测，讲清每家折前价格、流量单价、优惠码与为什么这样排名。"
+  canonicalPath="/reviews/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '深度评测' }]} />
+      <div class="kicker">按综合排名 1–6 逐家拆解</div>
+      <h1>机场品牌深度评测</h1>
+      <p class="lead">
+        不堆砌空洞套话，直接把 6 家品牌的折前月价、月流量、每 100GB 单价和专属优惠码摊在桌面上算账，写清楚为什么光年梯排第一、极连云排第二，以及每家最适合哪类人。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-2">
+        {reviews.map((rev) => {
+          const brand = brandRankMap.get(rev.data.brandSlug);
+          return (
+            <article class={brand && brand.rank <= 2 ? 'panel panel--featured' : 'panel'}>
+              <div class="cluster" style="justify-content:space-between;margin-bottom:0.65rem;">
+                <div class="cluster" style="gap:0.4rem;">
+                  {brand && <span class="badge badge--forest font-num">第 {brand.rank} 名</span>}
+                  {brand && <span class="badge badge--sponsored font-num">优惠码：{brand.couponCode}</span>}
+                </div>
+                <span class="font-num" style="font-size:0.78rem;color:var(--ink-muted);">{rev.data.updatedDate}</span>
+              </div>
+              <h2 style="font-size:1.3rem;margin-bottom:0.5rem;">
+                <a href={`/reviews/${rev.data.slug ?? rev.id}/`} style="color:var(--ink-primary);">
+                  {rev.data.title}
+                </a>
+              </h2>
+              <p style="font-size:0.9rem;margin-bottom:1.1rem;">{rev.data.description}</p>
+              <div class="cluster" style="justify-content:space-between;">
+                <div class="cluster" style="gap:0.45rem;">
+                  <a href={`/reviews/${rev.data.slug ?? rev.id}/`} class="btn btn--primary btn--sm">阅读完整评测</a>
+                  <a href={`/brands/${rev.data.brandSlug}/`} class="btn btn--ghost btn--sm">品牌档案</a>
+                </div>
+                {brand?.affiliateUrl && (
+                  <a
+                    href={brand.affiliateUrl}
+                    target="_blank"
+                    rel="noopener noreferrer sponsored nofollow"
+                    class="btn btn--secondary btn--sm"
+                  >
+                    直达官网 ↗
+                  </a>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,132 @@
+---
+import { PRIMARY_NAV, SITE_CONFIG } from '../../data/site-config';
+
+const currentPath = Astro.url.pathname;
+
+function isActive(href: string): boolean {
+  if (href === '/') return currentPath === '/';
+  return currentPath.startsWith(href);
+}
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a href="/" class="site-brand" aria-label={`${SITE_CONFIG.brandZh} 首页`}>
+      <span class="site-brand__mark" aria-hidden="true">CT</span>
+      <span class="site-brand__text">
+        <span class="site-brand__en">{SITE_CONFIG.brandEn}</span>
+        <span class="site-brand__zh">{SITE_CONFIG.brandZh}</span>
+      </span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      {PRIMARY_NAV.map((item) => (
+        <div class="nav-item">
+          <a
+            href={item.href}
+            class="nav-link"
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+            {item.children && <span aria-hidden="true" style="font-size: 0.65rem; opacity: 0.6;">▾</span>}
+          </a>
+          {item.children && (
+            <div class="nav-dropdown" role="menu">
+              {item.children.map((sub) => (
+                <a href={sub.href} role="menuitem">
+                  {sub.label}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <a href="/search/" class="icon-btn" aria-label="站内搜索">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
+        <span>搜索</span>
+      </a>
+
+      <button
+        type="button"
+        class="icon-btn mobile-menu-toggle"
+        id="mobileMenuToggle"
+        aria-expanded="false"
+        aria-controls="mobileDrawer"
+        aria-label="打开菜单"
+      >
+        菜单
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-drawer" id="mobileDrawer" hidden>
+    <div class="container">
+      <div class="mobile-drawer__group">
+        <div class="mobile-drawer__title">核心选购</div>
+        <div class="mobile-drawer__links">
+          <a href="/">首页</a>
+          <a href="/recommend/">机场推荐</a>
+          <a href="/recommend/value/">性价比机场</a>
+          <a href="/recommend/cheap/">便宜机场</a>
+          <a href="/recommend/stable/">稳定专线</a>
+          <a href="/recommend/beginner/">新手入门</a>
+        </div>
+      </div>
+
+      <div class="mobile-drawer__group">
+        <div class="mobile-drawer__title">排行榜与预算</div>
+        <div class="mobile-drawer__links">
+          <a href="/ranking/">综合排行榜</a>
+          <a href="/ranking/monthly/">月付榜</a>
+          <a href="/ranking/yearly/">年付榜</a>
+          <a href="/ranking/lifetime/">一次性不限时榜</a>
+          <a href="/budget/">预算选型</a>
+          <a href="/traffic/">流量档位</a>
+        </div>
+      </div>
+
+      <div class="mobile-drawer__group">
+        <div class="mobile-drawer__title">数据库与工具</div>
+        <div class="mobile-drawer__links">
+          <a href="/brands/">品牌数据库</a>
+          <a href="/reviews/">深度评测</a>
+          <a href="/compare/">套餐对比</a>
+          <a href="/tools/budget-calculator/">预算计算器</a>
+          <a href="/tools/traffic-calculator/">流量计算器</a>
+          <a href="/tools/plan-comparison/">套餐比较器</a>
+        </div>
+      </div>
+
+      <div class="mobile-drawer__group" style="border-bottom: none;">
+        <div class="mobile-drawer__title">Clash 专区与知识</div>
+        <div class="mobile-drawer__links">
+          <a href="/clash/">Clash 专区</a>
+          <a href="/clash/compatibility/">客户端兼容</a>
+          <a href="/scenarios/">使用场景</a>
+          <a href="/guides/">选购指南</a>
+          <a href="/articles/">知识文章</a>
+          <a href="/search/">站内搜索</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  const btn = document.getElementById('mobileMenuToggle');
+  const drawer = document.getElementById('mobileDrawer');
+  if (btn && drawer) {
+    btn.addEventListener('click', () => {
+      const open = drawer.classList.toggle('is-open');
+      drawer.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? '关闭' : '菜单';
+    });
+  }
+</script>

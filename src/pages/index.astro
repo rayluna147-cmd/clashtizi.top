@@ -1,0 +1,252 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandCard from '../components/brand/BrandCard.astro';
+import PlanTable from '../components/pricing/PlanTable.astro';
+import BudgetCalculator from '../components/tools/BudgetCalculator.astro';
+import { SITE_CONFIG } from '../data/site-config';
+import { BRANDS } from '../data/brands';
+import { getAllEnrichedPlans, formatYuan } from '../utils/pricing';
+
+const allPlans = getAllEnrichedPlans().sort((a, b) => a.brand.rank - b.brand.rank);
+const topBrand = BRANDS[0];
+const nativeClashBrandCount = BRANDS.filter(
+  (b) => b.clients.clashVergeRev === '原生支持'
+).length;
+
+const brandRankMap = new Map(BRANDS.map((b) => [b.slug, b.rank]));
+const reviews = (await getCollection('reviews', ({ data }) => !data.draft)).sort(
+  (a, b) => (brandRankMap.get(a.data.brandSlug) ?? 99) - (brandRankMap.get(b.data.brandSlug) ?? 99)
+);
+const articles = (await getCollection('articles', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.updatedDate.localeCompare(a.data.updatedDate))
+  .slice(0, 8);
+const guides = (await getCollection('guides', ({ data }) => !data.draft)).slice(0, 5);
+---
+
+<BaseLayout
+  title="Clash 梯子优选（CLASHTIZI.TOP）— 机场推荐、套餐价格比较与 Clash 兼容消费决策平台"
+  description={SITE_CONFIG.description}
+  canonicalPath="/"
+>
+  <!-- 独立编辑式封面 Hero -->
+  <section class="section" style="padding-block: 4.5rem 3.5rem; background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-paper) 100%);">
+    <div class="container">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;padding-bottom:1.25rem;margin-bottom:2.25rem;border-bottom:1px solid var(--border-strong);font-size:0.8rem;color:var(--ink-muted);">
+        <span class="font-editorial-en" style="letter-spacing:0.12em;color:var(--brand-forest);font-weight:700;">
+          CLASHTIZI TOP · INDEPENDENT CONSUMER INDEX
+        </span>
+        <span>
+          实录 <strong class="font-num" style="color:var(--ink-primary);">{BRANDS.length}</strong> 家排名品牌 ·
+          附专属优惠码 ·
+          更新于 <span class="font-num">{SITE_CONFIG.lastUpdated}</span>
+        </span>
+      </div>
+
+      <div class="grid-editorial-2" style="align-items: end;">
+        <div>
+          <div class="kicker">2026 实录榜单 · 算清价格与流量账</div>
+          <h1 style="font-size: clamp(2.15rem, 4.4vw, 3.35rem); line-height: 1.18; margin-bottom: 1.25rem;">
+            Clash 梯子怎么选？<br />从预算、流量和套餐开始。
+          </h1>
+          <p class="lead" style="margin-bottom: 2rem;">
+            把光年梯、极连云、快狸、速界、边缘节点、可信云 6 家品牌的折前月价、月流量、每 100GB 成本和专属优惠码摊开对比，帮您快速挑到顺手又不花冤枉钱的方案。
+          </p>
+          <div class="cluster">
+            <a href="/ranking/" class="btn btn--primary">查看 1–6 名排行榜</a>
+            <a href="/reviews/" class="btn btn--secondary">阅读深度评测</a>
+            <a href="/tools/budget-calculator/" class="btn btn--ghost">预算选型计算器</a>
+          </div>
+        </div>
+
+        <aside style="border-left: 1px solid var(--border-strong); padding-left: 1.75rem;">
+          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.08em;color:var(--accent-bronze-dark);margin-bottom:0.75rem;">
+            本期 1–6 名速览
+          </div>
+          <ol style="margin:0;padding-left:1.15rem;font-size:0.86rem;color:var(--ink-secondary);display:flex;flex-direction:column;gap:0.45rem;">
+            {BRANDS.map((b) => {
+              const p = allPlans.find((pl) => pl.brandId === b.id);
+              return (
+                <li>
+                  <a href={`/reviews/${b.reviewSlug}/`} style="font-weight:600;">{b.name}</a>：
+                  折前 <span class="font-num">{p ? formatYuan(p.price) : '—'}</span>/{p?.monthlyTraffic}G · 码 <code class="font-num">{b.couponCode}</code>
+                </li>
+              );
+            })}
+          </ol>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 快捷选购入口 -->
+  <section class="section section--compact">
+    <div class="container">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem;">
+        <span style="font-size:0.8rem;font-weight:700;letter-spacing:0.08em;color:var(--ink-muted);">快捷选购入口</span>
+        <span style="font-size:0.8rem;color:var(--ink-muted);">按预算、流量或场景直达对应专题</span>
+      </div>
+      <div class="cluster" style="gap:0.65rem;">
+        <a href="/recommend/value/" class="btn btn--ghost">18 元性价比主力</a>
+        <a href="/recommend/cheap/" class="btn btn--ghost">15 元低预算入门</a>
+        <a href="/ranking/" class="btn btn--ghost">综合 1–6 名总榜</a>
+        <a href="/budget/under-20/" class="btn btn--ghost">20 元以内套餐</a>
+        <a href="/traffic/100gb/" class="btn btn--ghost">100GB+ 流量档</a>
+        <a href="/clash/compatibility/" class="btn btn--ghost">Clash 兼容矩阵</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 榜首精选与核心榜 -->
+  <section class="section section--surface">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-header__copy">
+          <div class="kicker">本期榜首与综合总榜</div>
+          <h2>2026 综合排名 1–6 名完整对照</h2>
+          <p>点击「直达 ↗」可前往对应官网，结账时记得填入表格中的专属优惠码；点击「评测」可看详细排名原因。</p>
+        </div>
+        <a href="/disclosure/" class="btn btn--ghost btn--sm">查看推广与披露说明 →</a>
+      </div>
+
+      <div style="margin-bottom:2rem;">
+        <PlanTable plans={allPlans} showRank={true} caption="综合 1 至 6 名排行榜" />
+      </div>
+
+      {topBrand && (
+        <div class="grid-editorial-2">
+          <div>
+            <div style="font-size:0.75rem;color:var(--accent-bronze-dark);font-weight:600;margin-bottom:0.5rem;">
+              本期第 1 名重点推荐 · 优惠码 {topBrand.couponCode}
+            </div>
+            <BrandCard brand={topBrand} />
+          </div>
+          <div class="panel">
+            <div class="kicker">为什么这样排名？</div>
+            <h3 style="margin-bottom:0.65rem;">三句话看懂本次 1–6 名逻辑</h3>
+            <ul style="margin:0;padding-left:1.2rem;font-size:0.9rem;color:var(--ink-secondary);display:flex;flex-direction:column;gap:0.6rem;">
+              <li><strong>光年梯（#1）与极连云（#2）</strong>：同为折前 ¥18/月，前者给到 120GB（¥15/100GB）、后者给到 100GB（¥18/100GB），是 6 家中把「流量」和「月价」平衡得最舒服的两款主力。</li>
+              <li><strong>快狸（#3）与速界（#4）</strong>：同为折前 ¥15/月 50GB，主打把单月绝对支出压低，适合纯文字办公/轻度查资料的用户。</li>
+              <li><strong>边缘节点（#5）与可信云（#6）</strong>：边缘节点 100GB 但折前要 ¥25/月，性价比不如前两家；可信云 ¥15/60GB 在 15 元档多给 10GB，适合作为低预算备选。</li>
+            </ul>
+            <div class="cluster" style="margin-top:1.25rem;">
+              <a href="/reviews/" class="btn btn--primary btn--sm">逐家阅读 6 篇深度评测</a>
+              <a href="/tools/plan-comparison/" class="btn btn--ghost btn--sm">自由并排对比</a>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- 预算选型交互工具 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-header__copy">
+          <div class="kicker">交互式消费决策工具</div>
+          <h2>按每月预算与流量实时筛选</h2>
+          <p>滑动调整预算上限，自动从 6 家实录套餐中筛出匹配方案并核算每 100GB 折前成本。</p>
+        </div>
+        <div class="cluster">
+          <a href="/tools/traffic-calculator/" class="btn btn--ghost btn--sm">先估算我需要多少流量</a>
+          <a href="/tools/plan-comparison/" class="btn btn--secondary btn--sm">多套餐横向对比</a>
+        </div>
+      </div>
+
+      <BudgetCalculator compact={true} />
+    </div>
+  </section>
+
+  <!-- 品牌数据库全览 -->
+  <section class="section section--surface">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-header__copy">
+          <div class="kicker">品牌档案与专属入口</div>
+          <h2>全部 6 家品牌档案（按 1–6 名排列）</h2>
+          <p>每张卡片均标明综合排名、折前月价、月流量、每 100GB 单价与专属优惠码。</p>
+        </div>
+        <a href="/brands/" class="btn btn--primary btn--sm">进入品牌数据库筛选</a>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:2rem;">
+        <div class="panel">
+          <div style="font-size:0.78rem;color:var(--ink-muted);">实录排名品牌</div>
+          <div class="font-num" style="font-size:2rem;font-weight:600;color:var(--brand-forest);">{BRANDS.length} 家</div>
+        </div>
+        <div class="panel">
+          <div style="font-size:0.78rem;color:var(--ink-muted);">最低折前月付</div>
+          <div class="font-num" style="font-size:2rem;font-weight:600;color:var(--brand-forest);">¥15</div>
+        </div>
+        <div class="panel">
+          <div style="font-size:0.78rem;color:var(--ink-muted);">最优每 100GB 折前</div>
+          <div class="font-num" style="font-size:2rem;font-weight:600;color:var(--brand-forest);">¥15</div>
+        </div>
+        <div class="panel">
+          <div style="font-size:0.78rem;color:var(--ink-muted);">Clash Verge Rev 原生</div>
+          <div class="font-num" style="font-size:2rem;font-weight:600;color:var(--brand-forest);">{nativeClashBrandCount} / {BRANDS.length}</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        {BRANDS.map((brand) => (
+          <BrandCard brand={brand} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 深度评测与 Clash 专区 -->
+  <section class="section">
+    <div class="container grid-editorial-2">
+      <div>
+        <div class="kicker">深度评测专栏</div>
+        <h2>6 家品牌逐一深度评测（按排名顺序）</h2>
+        <p style="margin-bottom:1.5rem;">每篇约 5,000 字，讲人话、算实账，把排名逻辑与适合人群彻底说透。</p>
+        <ul class="rule-list">
+          {reviews.map((rev) => (
+            <li class="rule-list__item" style="grid-template-columns: 74px minmax(0,1fr);">
+              <span class="badge badge--forest font-num">#{brandRankMap.get(rev.data.brandSlug) ?? '-'}</span>
+              <div>
+                <a href={`/reviews/${rev.data.slug ?? rev.id}/`} style="font-family:var(--font-serif-zh);font-size:1.08rem;font-weight:600;">
+                  {rev.data.title}
+                </a>
+                <p style="margin:0.3rem 0 0;font-size:0.85rem;">{rev.data.description}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="stack-md">
+        <div class="panel panel--tinted">
+          <div class="kicker">Clash 生态兼容</div>
+          <h3 style="margin-bottom:0.5rem;">Clash Verge Rev · Mihomo · FlClash</h3>
+          <p style="font-size:0.875rem;margin-bottom:1rem;">
+            原版 Clash 已停止维护，桌面端推荐 Clash Verge Rev，安卓与跨端推荐 FlClash（均基于 Mihomo 内核）。
+          </p>
+          <div class="cluster">
+            <a href="/clash/compatibility/" class="btn btn--ghost btn--sm">兼容矩阵</a>
+            <a href="/clash/clients/" class="btn btn--ghost btn--sm">客户端选型</a>
+            <a href="/clash/troubleshooting/" class="btn btn--ghost btn--sm">订阅排障</a>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="kicker">选购指南与长文</div>
+          <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0.7rem;font-size:0.9rem;">
+            {guides.map((g) => (
+              <li style="padding-bottom:0.55rem;border-bottom:1px solid var(--border-stone);">
+                <a href={`/guides/${g.data.slug ?? g.id}/`} style="font-weight:600;">{g.data.title}</a>
+              </li>
+            ))}
+          </ul>
+          <div style="margin-top:1rem;">
+            <a href="/articles/" class="btn btn--secondary btn--sm">浏览全部知识文章（{articles.length} 篇）→</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

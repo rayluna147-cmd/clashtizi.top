@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import PlanTable from '../../components/pricing/PlanTable.astro';
+import { getAllEnrichedPlans } from '../../utils/pricing';
+
+export function getStaticPaths() {
+  return [
+    {
+      params: { tier: '60gb' },
+      props: {
+        minGB: 60,
+        maxGB: 120,
+        label: '60GB 流量机场',
+        title: '60GB 机场套餐推荐 — 轻度浏览与文字办公够用吗',
+        description: '分析 60GB 流量适合的使用场景，对比 60GB–120GB 档位月付、轻量年付及不限时流量包价格。',
+        directAnswer:
+          '60GB/月 足够覆盖纯文字办公、代码检索、ChatGPT/Claude 对话及少量 720P/1080P 视频（约 25 小时内）。若每月使用不足 30GB，也可优先考虑不限时流量包避免月底清零。',
+      },
+    },
+    {
+      params: { tier: '100gb' },
+      props: {
+        minGB: 100,
+        maxGB: 180,
+        label: '100GB 流量机场',
+        title: '100GB 机场套餐推荐 — 单人日常主力性价比对比',
+        description: '对比 100GB 至 168GB 档位主流机场套餐，解答 100GB 流量一个月够不够用。',
+        directAnswer:
+          '100GB–168GB/月 是单人主力最均衡的起步档位：扣除日常网页与 AI 消耗后，仍可支撑每月约 40–60 小时 1080P 视频观看（以 1x 常规倍率节点估算）。',
+      },
+    },
+    {
+      params: { tier: '200gb' },
+      props: {
+        minGB: 150,
+        maxGB: 350,
+        label: '200GB 流量机场',
+        title: '200GB 机场套餐推荐 — 中度流媒体与多设备方案对比',
+        description: '筛选 150GB 至 300GB 主力大流量套餐，比较每 100GB 单位成本与线路架构。',
+        directAnswer:
+          '如果每天看 1.5–2 小时 1080P 视频或每周看几小时 4K 流媒体，同时手机与电脑多端挂机，200GB 档位能提供更从容的冗余空间。',
+      },
+    },
+    {
+      params: { tier: '500gb' },
+      props: {
+        minGB: 300,
+        maxGB: 600,
+        label: '500GB 流量机场',
+        title: '500GB 机场套餐推荐 — 重度影音与多设备高流量对比',
+        description: '整理 300GB–500GB 级高流量机场套餐，重点比较单位流量单价与官方/专线选项。',
+        directAnswer:
+          '500GB 档位适合高频 4K 流媒体、远程云盘同步及程序员高频拉取海外容器/依赖包的场景，单位流量成本通常明显低于小流量档位。',
+      },
+    },
+    {
+      params: { tier: '1tb' },
+      props: {
+        minGB: 500,
+        maxGB: 10000,
+        label: '1TB 大流量机场',
+        title: '1TB 大流量机场推荐 — 超大流量套餐单价与限制分析',
+        description: '筛选 500GB 至 1TB 超大流量机场套餐，对比每 100GB 成本、设备上限与速率说明。',
+        directAnswer:
+          '1TB（1000GB）套餐适合重度影音、多设备家庭共享或大体积跨境同步需求。选购时除了看总流量，务必核对节点倍率与是否限速/限设备数。',
+      },
+    },
+  ];
+}
+
+const { tier } = Astro.params;
+const { minGB, maxGB, label, title, description, directAnswer } = Astro.props;
+
+const matchedPlans = getAllEnrichedPlans()
+  .filter((p) => p.effectiveTrafficGB >= minGB && p.effectiveTrafficGB <= maxGB)
+  .sort((a, b) => (a.costPer100GB ?? 999) - (b.costPer100GB ?? 999));
+---
+
+<BaseLayout title={title} description={description} canonicalPath={`/traffic/${tier}/`}>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '流量专题', href: '/traffic/' }, { label }]} />
+      <div class="kicker">流量档位专题</div>
+      <h1>{label}：适用场景与套餐对比</h1>
+      <p class="lead">{description}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="direct-answer">
+        <div class="direct-answer__label">流量够用度参考</div>
+        <p>{directAnswer}</p>
+      </div>
+
+      <PlanTable plans={matchedPlans} showRank={true} caption={`${label}参考套餐`} />
+
+      <div class="cluster" style="margin-top:2rem;">
+        <a href="/traffic/60gb/" class="btn btn--ghost btn--sm">60GB</a>
+        <a href="/traffic/100gb/" class="btn btn--ghost btn--sm">100GB</a>
+        <a href="/traffic/200gb/" class="btn btn--ghost btn--sm">200GB</a>
+        <a href="/traffic/500gb/" class="btn btn--ghost btn--sm">500GB</a>
+        <a href="/traffic/1tb/" class="btn btn--ghost btn--sm">1TB</a>
+        <a href="/tools/traffic-calculator/" class="btn btn--primary btn--sm">用流量计算器精确估算</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

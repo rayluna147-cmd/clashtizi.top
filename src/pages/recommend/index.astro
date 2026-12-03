@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import BrandCard from '../../components/brand/BrandCard.astro';
+import { BRANDS } from '../../data/brands';
+import { SITE_CONFIG } from '../../data/site-config';
+
+const categories = [
+  { href: '/recommend/value/', title: '性价比机场推荐', desc: '聚焦 ¥15–¥30/月 主流区间，平衡每 100GB 单位成本、线路架构与 Clash 兼容性。' },
+  { href: '/recommend/cheap/', title: '便宜机场推荐', desc: '面向学生与低预算用户的 10–15 元级入门月付与轻量年付方案，附防坑提示。' },
+  { href: '/recommend/stable/', title: '稳定专线机场推荐', desc: '适合远程办公、开发与高频 AI 使用的 IEPL/IPLC 专线及官方背书梯队。' },
+  { href: '/recommend/beginner/', title: '新手入门机场推荐', desc: '强调月付低试错成本、原生 Clash 订阅导入与清晰流量说明。' },
+];
+---
+
+<BaseLayout
+  title="Clash 机场推荐总览 — 按性价比、预算与稳定性理性选型"
+  description="整理支持 Clash Verge Rev / Mihomo / FlClash 的机场推荐分类，包含性价比、便宜入门、稳定专线与新手推荐，全部标注资料来源与推广披露。"
+  canonicalPath="/recommend/"
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '机场推荐' }]} />
+      <div class="kicker">机场推荐中心</div>
+      <h1>Clash 机场推荐：按预算与场景建立选型组合</h1>
+      <p class="lead">
+        并不存在适合所有人的「唯一第一名」。合理的消费方式是先明确每月预算与流量区间，再采用「1 个主力月付 + 1 个不限时备用」的容灾策略。
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--compact section--surface">
+    <div class="container">
+      <div class="grid-4">
+        {categories.map((cat) => (
+          <a href={cat.href} class="panel" style="display:block;color:inherit;">
+            <h2 style="font-size:1.15rem;margin-bottom:0.5rem;color:var(--brand-forest);">{cat.title}</h2>
+            <p style="font-size:0.85rem;margin-bottom:0.75rem;">{cat.desc}</p>
+            <span style="font-size:0.8rem;font-weight:600;color:var(--accent-bronze-dark);">进入专题 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-header__copy">
+          <h2>全库品牌推荐索引</h2>
+          <p>共收录 {BRANDS.length} 家品牌档案。合作推广品牌（{SITE_CONFIG.primaryPromotion.brandName}）已明确标注，不影响客观参数展示。</p>
+        </div>
+        <a href="/tools/budget-calculator/" class="btn btn--primary btn--sm">用预算计算器筛选</a>
+      </div>
+
+      <div class="grid-2">
+        {BRANDS.map((brand) => (
+          <BrandCard brand={brand} />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

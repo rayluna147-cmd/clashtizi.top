@@ -1,0 +1,134 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import { BRANDS } from '../../data/brands';
+
+const articles = await getCollection('articles', ({ data }) => !data.draft);
+const guides = await getCollection('guides', ({ data }) => !data.draft);
+const reviews = await getCollection('reviews', ({ data }) => !data.draft);
+const comparisons = await getCollection('comparisons', ({ data }) => !data.draft);
+
+const searchIndex = [
+  ...BRANDS.map((b) => ({
+    type: '品牌档案',
+    title: `${b.name}（${b.englishName}）`,
+    desc: `${b.positioning} · ${b.summary}`,
+    href: `/brands/${b.slug}/`,
+  })),
+  ...reviews.map((r) => ({
+    type: '深度评测',
+    title: r.data.title,
+    desc: r.data.description,
+    href: `/reviews/${r.data.slug ?? r.id}/`,
+  })),
+  ...comparisons.map((c) => ({
+    type: '套餐对比',
+    title: c.data.title,
+    desc: c.data.description,
+    href: `/compare/${c.data.slug ?? c.id}/`,
+  })),
+  ...guides.map((g) => ({
+    type: '选购指南',
+    title: g.data.title,
+    desc: g.data.description,
+    href: `/guides/${g.data.slug ?? g.id}/`,
+  })),
+  ...articles.map((a) => ({
+    type: '知识文章',
+    title: a.data.title,
+    desc: a.data.description,
+    href: `/articles/${a.data.slug ?? a.id}/`,
+  })),
+];
+---
+
+<BaseLayout
+  title="站内搜索 — 检索品牌档案、套餐价格、评测与 Clash 指南"
+  description="快速检索 Clash 梯子优选全站品牌资料、套餐价格对比、深度评测与 Clash 兼容性教程。"
+  canonicalPath="/search/"
+  noindex={true}
+>
+  <section class="page-masthead">
+    <div class="container">
+      <Breadcrumbs items={[{ label: '站内搜索' }]} />
+      <div class="kicker">全站索引</div>
+      <h1>站内检索</h1>
+      <p class="lead">输入品牌名（如光速云、青云梯、魔戒）、预算（如 20 元）、流量（如 100GB）或客户端（如 Mihomo、FlClash）。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="filter-bar">
+        <div class="field">
+          <label for="site-search-input">搜索关键词</label>
+          <input
+            id="site-search-input"
+            type="search"
+            placeholder="例如：光速云、100GB、月付、Clash Verge Rev、IEPL..."
+            autocomplete="off"
+          />
+        </div>
+      </div>
+
+      <div id="search-status" style="font-size:0.85rem;color:var(--ink-muted);margin-bottom:1rem;"></div>
+      <ul class="rule-list" id="search-results"></ul>
+
+      <script type="application/json" id="local-search-index" set:html={JSON.stringify(searchIndex)} />
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const input = document.getElementById('site-search-input') as HTMLInputElement | null;
+  const resultsEl = document.getElementById('search-results');
+  const statusEl = document.getElementById('search-status');
+  const raw = document.getElementById('local-search-index')?.textContent;
+
+  if (input && resultsEl && statusEl && raw) {
+    const items = JSON.parse(raw) as Array<{ type: string; title: string; desc: string; href: string }>;
+
+    const runSearch = (q: string) => {
+      const term = q.trim().toLowerCase();
+      const matched = term
+        ? items.filter(
+            (it) =>
+              it.title.toLowerCase().includes(term) ||
+              it.desc.toLowerCase().includes(term) ||
+              it.type.toLowerCase().includes(term)
+          )
+        : items.slice(0, 12);
+
+      statusEl.textContent = term
+        ? `关键词「${q}」共匹配 ${matched.length} 条记录`
+        : `显示站内精选索引（共 ${items.length} 条可检索内容）`;
+
+      if (matched.length === 0) {
+        resultsEl.innerHTML = `<li class="rule-list__item" style="grid-template-columns:1fr;">未找到与「${q}」直接匹配的结果，建议尝试缩短关键词或前往 <a href="/brands/">品牌数据库</a>。</li>`;
+        return;
+      }
+
+      resultsEl.innerHTML = matched
+        .map(
+          (m) => `
+          <li class="rule-list__item" style="grid-template-columns: 96px minmax(0,1fr);">
+            <span class="badge">${m.type}</span>
+            <div>
+              <a href="${m.href}" style="font-family:var(--font-serif-zh);font-size:1.06rem;font-weight:600;">${m.title}</a>
+              <p style="margin:0.25rem 0 0;font-size:0.85rem;">${m.desc}</p>
+            </div>
+          </li>
+        `
+        )
+        .join('');
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const initialQ = params.get('q') || '';
+    if (initialQ) input.value = initialQ;
+    runSearch(initialQ);
+
+    input.addEventListener('input', () => runSearch(input.value));
+  }
+</script>
