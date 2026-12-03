@@ -9,7 +9,7 @@ updatedDate: "2026-12-02"
 keywords: ["Mihomo 订阅", "FlClash 指南", "Clash 订阅兼容", "Clash Meta 替代", "FlClash WebDAV 同步"]
 directAnswer: "原版 Clash 停更后，开源内核 Mihomo（原 Clash.Meta）已经成为中文代理生态的事实标准。Clash Verge Rev（桌面主力）与 FlClash（安卓及全平台跨端）底层均驱动自同一个 Mihomo 内核，因此主流机场下发的标准 Clash/Mihomo YAML 订阅可以在 Windows、macOS、Linux 与 Android 之间无缝通用，无需为不同设备重复购买或手工重写规则。"
 readingMinutes: 23
-relatedBrands: ["guangsuyun", "qingyunti", "ssrdog"]
+relatedBrands: ["guangnianti", "jilianyun"]
 faq:
   - q: "为什么旧版 Clash for Windows 或老版 Clash for Android 导入新机场订阅会报错？"
     a: "原版 Clash 内核早已停止更新，不支持近年机场广泛部署的 VLESS-Reality、Hysteria2、TUIC v5、ShadowTLS v3 等新型抗封锁传输协议，也不支持新的 .mrs 二进制规则集。只要卸载旧版客户端，升级为基于 Mihomo 内核的 Clash Verge Rev 或 FlClash，即可立刻恢复兼容。"
@@ -32,7 +32,7 @@ references:
 featured: false
 ---
 
-> **技术说明与透明披露**：本文基于 Mihomo（原 Clash.Meta）、FlClash 及 Clash Verge Rev 的公开开源文档与标准代理协议规范撰写，重点解决多端订阅兼容、协议升级报错与配置同步问题，不包含虚构的“客户端跑分”。文中涉及的品牌（如 [青云梯](/brands/qingyunti/)、[SSRDOG](/brands/ssrdog/)、[光速云](/brands/guangsuyun/)）均仅用于说明现代 Mihomo 订阅兼容生态；其中 [光速云](/brands/guangsuyun/) 为本站合作推广品牌，完整商业披露见 [合作披露页](/disclosure/)。
+> **技术说明与透明披露**：本文基于 Mihomo（原 Clash.Meta）、FlClash 及 Clash Verge Rev 的公开开源文档与标准代理协议规范撰写，重点解决多端订阅兼容、协议升级报错与配置同步问题，不包含虚构的“客户端跑分”。文中涉及的品牌（如 [青云梯](/brands/jilianyun/)、[SSRDOG](/brands/jilianyun/)、[光速云](/brands/guangnianti/)）均仅用于说明现代 Mihomo 订阅兼容生态；其中 [光速云](/brands/guangnianti/) 为本站合作推广品牌，完整商业披露见 [合作披露页](/disclosure/)。
 
 ## 一、原版 Clash 停更之后，为什么 Mihomo 成了事实上的唯一标准？
 

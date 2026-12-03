@@ -1,11 +1,92 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+
+const yamlSample = `mixed-port: 7897
+allow-lan: false
+mode: rule
+log-level: info
+
+dns:
+  enable: true
+  enhanced-mode: fake-ip
+  nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+
+proxies:
+  - name: "香港 01 | 1x"
+    type: vless
+    server: hk01.example.com
+    port: 443
+    uuid: 00000000-0000-0000-0000-000000000000
+    tls: true
+    network: tcp
+    flow: xtls-rprx-vision
+
+proxy-groups:
+  - name: "🚀 节点选择"
+    type: select
+    proxies:
+      - "♻️ 自动测速"
+      - "香港 01 | 1x"
+  - name: "🤖 AI 专用"
+    type: select
+    proxies:
+      - "日本 01 | 1x"
+      - "美国 01 | 1x"
+  - name: "♻️ 自动测速"
+    type: url-test
+    proxies:
+      - "香港 01 | 1x"
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+
+rules:
+  - DOMAIN-SUFFIX,openai.com,🤖 AI 专用
+  - GEOSITE,cn,DIRECT
+  - GEOIP,CN,DIRECT,no-resolve
+  - MATCH,🚀 节点选择`;
+
+const overrideSample = `# Clash Verge Rev 全局扩展覆写（Merge）示例
+# 作用：更新机场订阅时自动追加个人规则，不被远端覆盖
+prepend-rules:
+  - DOMAIN-SUFFIX,corp.example.cn,DIRECT
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - DOMAIN-SUFFIX,claude.ai,🤖 AI 专用
+  - DOMAIN-SUFFIX,anthropic.com,🤖 AI 专用`;
+
+const faqs = [
+  {
+    q: '订阅链接里有我的账号密码吗？发给别人会怎样？',
+    a: '虽然链接里通常不会明文写你的登录密码，但会带一串专属 token（类似门禁卡密钥）。任何人拿到这条链接，都能直接把你的节点导入他的客户端并消耗你的套餐流量，甚至因为同时在线设备过多触发机场风控封号。一旦怀疑泄露，立刻去机场后台点「重置订阅链接」，旧链接会马上作废。',
+  },
+  {
+    q: '为什么同一条订阅链接，放进浏览器打开是一堆乱码，放进 Clash 就能正常用？',
+    a: '大多数现代机场面板都会检测请求的 User-Agent（客户端身份标识）。你用浏览器直接打开时，面板认出你是 Chrome/Edge，默认下发 Base64 编码的通用节点文本（看起来像一长串无规律字母）；而 Clash Verge Rev 或 FlClash 去拉取时，请求头里带着 Clash/Mihomo 标识，面板就会自动吐出完整的 YAML 配置文件。',
+  },
+  {
+    q: '更新订阅会不会把我自己改好的分流规则覆盖掉？',
+    a: '如果你直接改了机场下发的原始 YAML 文件，下次点「更新订阅」时确实会被远端新配置冲掉。正确做法是在 Clash Verge Rev 里使用「覆写（Merge / Script）」功能，或者在 FlClash 里配置自定义规则覆写，把你自己的规则挂在独立层里，这样订阅照常更新，个人规则纹丝不动。',
+  },
+  {
+    q: '多久更新一次订阅比较合适？需要每天手动点吗？',
+    a: '日常使用完全没必要天天手动点。在客户端里把自动更新间隔设成 24 小时或 48 小时就够了。只有在某天突然发现大面积节点超时、机场发公告更换入口中转 IP，或者你刚续费/升级套餐后，才需要手动点一次刷新。',
+  },
+  {
+    q: '机场面板同时给了「Clash 订阅」和「通用订阅」，我该复制哪一个？',
+    a: '只要你用的是 Clash Verge Rev、FlClash、Mihomo Party、Clash Meta for Android 或 Stash，一律优先点「一键导入 Clash」或复制专门标注 Clash/Mihomo 的链接。只有在使用 Shadowrocket、v2rayN 这类通用客户端时，才需要复制通用（Base64）链接。',
+  },
+  {
+    q: '订阅里节点数量越多越好吗？',
+    a: '并不是。几十个节点里如果塞满失效节点、冷门高倍率节点或者重复中转入口，反而会拖慢自动测速、增加误连高倍率节点的风险。更看重的是：常用地区（港/日/新/台/美）是否有清晰标注倍率和用途，以及晚高峰切到备用节点时能不能真连上。',
+  },
+];
 ---
 
 <BaseLayout
-  title="Clash 订阅是什么？YAML 配置与 Base64 转换说明"
-  description="详细解释 Clash / Mihomo YAML 订阅链接的工作原理、与传统 Base64 节点订阅的区别，以及在线订阅转换的隐私注意事项。"
+  title="Clash 订阅是什么？YAML 配置与 Base64 转换原理详解"
+  description="彻底搞懂 Clash / Mihomo YAML 订阅与 Base64 订阅的区别、策略组与分流规则工作原理、在线订阅转换隐私风险，以及订阅防泄露与健康度自检方法。"
   canonicalPath="/clash/subscription/"
 >
   <section class="page-masthead">
@@ -13,34 +94,172 @@ import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
       <Breadcrumbs items={[{ label: 'Clash 专区', href: '/clash/' }, { label: '订阅格式与导入' }]} />
       <div class="kicker">订阅机制</div>
       <h1>Clash 订阅格式与导入原理解析</h1>
-      <p class="lead">理解 YAML 订阅与 Base64 订阅的本质区别，避免盲目使用来路不明的第三方转换接口。</p>
+      <p class="lead">很多人每天都在点「更新订阅」，却并不清楚那串 HTTPS 链接背后到底下发了什么。把 YAML 结构、策略组和转换风险一次讲透，以后换机场、排故障都不再两眼一抹黑。</p>
     </div>
   </section>
 
   <section class="section">
     <div class="container container--narrow prose">
       <div class="direct-answer">
-        <div class="direct-answer__label">核心结论</div>
-        <p>标准 Clash 订阅是一个返回 <code>YAML</code> 配置文件的 HTTPS 链接，不仅包含节点列表（proxies），还同时下发策略组（proxy-groups）和国内外分流规则（rules）。优先选择原生下发 Clash/Mihomo 订阅的机场，可避免将订阅链接交给未知第三方在线转换。</p>
+        <div class="direct-answer__label">先说结论</div>
+        <p>标准 Clash 订阅本质上是一个返回 <code>YAML</code> 纯文本配置文件的 HTTPS 接口。它不只给你一堆服务器地址，还顺手把<strong>策略分组、测速逻辑、DNS 设定和国内外分流规则</strong>打包发给客户端。买机场时优先选原生下发 Clash/Mihomo 订阅的服务商（例如本站收录的 6 家品牌均支持原生导入），能省去折腾第三方订阅转换的麻烦，也能把账号泄露风险降到最低。</p>
       </div>
 
-      <h2>一、Clash YAML 订阅 vs Base64 订阅</h2>
-      <table>
-        <thead>
-          <tr><th>格式类型</th><th>内容组成</th><th>客户端适配</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Clash / Mihomo YAML</strong></td><td>节点 + 策略组 + DNS + 分流规则</td><td>Clash Verge Rev、FlClash 直接一键导入</td></tr>
-          <tr><td><strong>Base64 通用订阅</strong></td><td>仅包含加密编码后的节点 URI 列表</td><td>需经订阅转换或由支持通用订阅的客户端转换</td></tr>
-        </tbody>
-      </table>
+      <h2>一、Clash YAML 订阅 vs Base64 订阅：到底差在哪？</h2>
+      <p>刚接触代理工具的新手，最容易在机场后台看到两三个不同的复制按钮：一个叫「复制 Clash 订阅」，另一个叫「复制通用订阅（V2Ray / Shadowrocket）」。它们指向的往往是同一个后台接口，只是返回的数据格式完全不同。</p>
+      <p><strong>Base64 通用订阅</strong>的做法非常原始：服务器把每个节点的协议、地址、端口、密码拼成一条 URI（比如 <code>ss://...</code>、<code>trojan://...</code>、<code>vless://...</code>），全部换行排好，再做一次 Base64 编码发给你。它只负责告诉你「有哪些车可以坐」，不管「哪条路该坐哪辆车」。至于国内网站要不要直连、ChatGPT 该走哪个地区、广告要不要拦，全靠客户端自己去配规则。</p>
+      <p><strong>Clash / Mihomo YAML 订阅</strong>则是一整套现成的「调度方案」。客户端向订阅链接发起请求后，服务器直接返回一个结构化的 YAML 文件，里面已经写好了节点清单、手动/自动切换分组、以及几千上万条域名与 IP 分流规则。你把它粘进 <a href="/clash/clients/">Clash Verge Rev 或 FlClash</a>，点一下连接就能自动实现「国内直连、海外走代理、AI 单独分流」，几乎不用自己写规则。</p>
 
-      <h2>二、订阅转换的安全提醒</h2>
-      <p>如果某些服务商（如部分海外直连服务）仅提供 Base64 链接，需要转换为 Clash YAML 时，切勿随意将包含账号密钥的订阅 URL 粘贴到搜索引擎随机找到的公共转换网站，优先使用自建 Subconverter 或客户端内置转换能力。</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              <th>Clash / Mihomo YAML 订阅</th>
+              <th>Base64 通用订阅</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>下发内容</strong></td>
+              <td>节点列表 + 策略组 + DNS 配置 + 完整分流规则</td>
+              <td>仅包含 Base64 编码后的节点 URI 列表</td>
+            </tr>
+            <tr>
+              <td><strong>上手门槛</strong></td>
+              <td>开箱即用，导入后切到 Rule 模式即可正常分流</td>
+              <td>需要客户端自带规则库，或手动配置分流</td>
+            </tr>
+            <tr>
+              <td><strong>流量与到期显示</strong></td>
+              <td>通过 HTTP 响应头 <code>subscription-userinfo</code> 自动展示剩余流量与到期日</td>
+              <td>部分客户端支持解析响应头，部分仅显示节点</td>
+            </tr>
+            <tr>
+              <td><strong>原生支持客户端</strong></td>
+              <td>Clash Verge Rev、FlClash、Mihomo Party、Stash、Clash Meta for Android</td>
+              <td>v2rayN、Shadowrocket、sing-box 类客户端</td>
+            </tr>
+            <tr>
+              <td><strong>是否需要转换</strong></td>
+              <td>不需要（现代机场面板默认直出）</td>
+              <td>导入 Clash 系客户端前通常需要转换或由内核兼容解析</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>这里顺便解释一个小细节：为什么你在客户端里明明只填了一条链接，界面上却能准确显示「已用 34.2 GB / 120 GB，距离到期还有 19 天」？这并不是客户端偷偷登录了你的机场账号，而是机场服务器在返回 YAML 的同时，在 HTTP 响应头里附带了一行标准字段：</p>
+      <p><code>subscription-userinfo: upload=1073741824; download=35648228556; total=128849018880; expire=1798732800</code></p>
+      <p>客户端读到这四个数字（上传字节、下载字节、总字节、到期时间戳），就会自动换算成进度条画在订阅卡片上。如果某天你发现进度条不显示了，通常不是订阅坏了，而是你经过了某些不透传响应头的第三方中转，或者机场后台临时关闭了该字段。</p>
+
+      <h2>二、拆开一份标准 Clash YAML：里面到底装了什么？</h2>
+      <p>很多用户把订阅文件当成黑盒，一出问题就只能卸载重装。其实你只要看懂下面这 40 行精简结构，就能明白 Clash 每天在电脑里到底是怎么干活的：</p>
+
+      <pre><code set:text={yamlSample} /></pre>
+
+      <p>整份配置文件里，真正决定你上网体验的就四个核心区块：</p>
+      <ul>
+        <li><strong><code>proxies</code>（节点池）</strong>：存放每一台代理服务器的协议类型（如 <code>vless</code>、<code>trojan</code>、<code>hysteria2</code>）、域名、端口和鉴权信息。如果你的客户端内核太老，认不出这里的 <code>type</code> 字段，就会直接报错解析失败（详见 <a href="/clash/compatibility/">Clash 协议兼容矩阵</a>）。</li>
+        <li><strong><code>proxy-groups</code>（策略组）</strong>：也就是你在客户端界面里看到的各种分组卡片。机场通常会把节点按用途归类，比如主选择组、AI 专用组、流媒体组、自动测速组。</li>
+        <li><strong><code>rules</code> 与 <code>rule-providers</code>（分流规则）</strong>：Clash 像交警一样，按从上到下的顺序核对你的每一次网络请求。命中第一条规则就立刻放行执行，不再往下看。所以 <code>MATCH</code>（兜底规则）永远写在最后一行。</li>
+        <li><strong><code>dns</code>（域名解析模块）</strong>：决定你访问一个网址时，先由国内 DNS 还是海外 DNS 解析 IP。现在 Mihomo 生态普遍使用 <code>fake-ip</code> 模式，可以大幅缩短连接建立时间并减少国内 DNS 污染，但也偶尔会和部分内网软件冲突（排查方法见 <a href="/clash/troubleshooting/">Clash 故障排查手册</a>）。</li>
+      </ul>
+
+      <h3>四种常见策略组，平时到底该选哪一种？</h3>
+      <p>在 <code>proxy-groups</code> 里，你会频繁遇到四种分组类型，新手最容易乱切的是后两种：</p>
+      <ul>
+        <li><strong><code>select</code>（手动选择）</strong>：最稳妥、最推荐的模式。你点哪个节点就一直走哪个节点，IP 地址固定，刷银行、登 ChatGPT 或挂游戏都不容易因为 IP 乱跳触发风控。</li>
+        <li><strong><code>url-test</code>（自动测速）</strong>：客户端每隔几分钟（比如 300 秒）给组内所有节点发一次轻量 HTTP 测试，自动挑延迟最低的那个。日常刷网页省心，但注意两点：一是延迟低不等于带宽大，二是它频繁切节点可能导致 AI 网页提示异常验证。</li>
+        <li><strong><code>fallback</code>（故障转移）</strong>：按列表顺序死守第一个节点，只有当第一个节点彻底连不上时，才自动顶上第二个。如果你有一条最顺手的主力线和一条备胎线，<code>fallback</code> 比 <code>url-test</code> 稳得多。</li>
+        <li><strong><code>load-balance</code>（负载均衡）</strong>：把同一时间发出的不同连接分摊到多个节点上。<strong>普通用户强烈不建议开这个</strong>——你访问同一个网站时，主页面走香港、图片走日本、登录校验走新加坡，网站的风控系统会立刻判定你的账号被盗或存在异常爬行，直接弹验证码甚至封号。</li>
+      </ul>
+
+      <h2>三、在线订阅转换的安全风险：别把钥匙随便交出去</h2>
+      <p>以前老牌机场或者自建节点经常只给 Base64 订阅，很多人习惯在百度或谷歌随便搜一个「在线订阅转换（Subconverter）」，把自己的订阅链接粘进去，勾个规则模板，再把生成的长链接粘进 Clash。这个习惯在今天其实藏着不小的隐患。</p>
+      <p>当你把订阅链接提交给陌生的公共转换网站时，你的完整订阅 URL（包含专属 token）会原封不动地发到对方的服务器上。对方服务器需要替你去机场拉取节点，再拼装成 YAML 返回给你。这中间至少有三个现实风险：</p>
+      <ol>
+        <li><strong>订阅令牌被日志记录与盗刷</strong>：转换后端的 Nginx/程序日志默认就会记录请求的完整参数。如果站长图谋不轨，或者服务器被黑客拖库，你的订阅链接就会流出，轻则流量莫名其妙一夜清零，重则触发机场多设备封禁。</li>
+        <li><strong>分流规则被悄悄投毒</strong>：公共转换服务可以往生成的 YAML 里塞入任意规则或恶意 DNS。如果对方把某些交易所、网银或登录域名悄悄指向自己控制的中转节点，你的明文流量甚至凭据就可能暴露。</li>
+        <li><strong>转换节点失联导致全家断网</strong>：免费公共转换站大多靠个人用爱发电，哪天域名过期、服务器欠费或者被屏蔽，你的 Clash 就会彻底拉不到更新，明明机场好好的，你却以为机场跑路了。</li>
+      </ol>
+      <p><strong>怎么避开这些坑？按优先级记住三条路：</strong></p>
+      <ul>
+        <li><strong>第一优先级：直接用机场原生 Clash 订阅。</strong>现在 95% 以上的主流面板（V2Board、XBoard、SSPanel 等）都原生支持输出 Mihomo/Clash 配置，本站收录的 <a href="/brands/guangnianti/">光年梯</a>、<a href="/brands/jilianyun/">极连云</a>、<a href="/brands/kuaili/">快狸</a>、<a href="/brands/sujie/">速界</a>、<a href="/brands/bianyuan/">边缘节点</a>、<a href="/brands/kexinyun/">可信云</a> 全部原生支持直接导入，完全不需要经过任何第三方转换站。</li>
+        <li><strong>第二优先级：利用现代客户端的内置兼容能力。</strong>哪怕你手里有一条只提供 Base64 的小众线路，现在的 FlClash、Clash Verge Rev 搭配 Mihomo 内核与覆写脚本，往往可以直接解析或本地处理，不需要把链接发到公网。</li>
+        <li><strong>第三优先级：自己本地跑 Subconverter。</strong>如果实在有复杂的定制合并需求，在自己电脑上用 Docker 或本地二进制文件跑一个 <code>127.0.0.1</code> 的转换后端，转完只在本地生效，数据压根不出你的电脑。</li>
+      </ul>
+
+      <h2>四、进阶实操：用「覆写（Override）」保留个人规则，更新订阅不再被冲掉</h2>
+      <p>用了一段时间后，你大概率会遇到这样的小烦恼：公司的内部 OA 域名老是被机场规则误判成海外网站，或者某个小众科研数据库你希望固定走日本节点。新手最常犯的错误，是直接右键编辑机场下发的 YAML 文件——结果改完爽了两天，下一次自动更新订阅时，远端文件直接把你辛苦改好的规则覆盖得干干净净。</p>
+      <p>现代 Clash 客户端（如 Clash Verge Rev 和 Mihomo Party）早就为这个场景准备了<strong>覆写（Override）</strong>机制。它的思路很简单：机场下发的 YAML 保持原封不动，你单独建一个很小的「补丁文件」，每次内核启动或更新订阅时，客户端自动把你的补丁合并到最前面。最常用的是 <strong>Merge（YAML 合并）</strong> 覆写，下面是一份可以直接照抄的精简模板：</p>
+
+      <pre><code set:text={overrideSample} /></pre>
+
+      <p>这段 <code>prepend-rules</code> 的意思是「把这几条规则插队放到机场所有规则的最前面」。因为 Clash 匹配规则是自上而下命中即止，所以只要你把公司内网域名和局域网 IP 段写在这里指向 <code>DIRECT</code>，哪怕机场以后的默认规则怎么变，你的内网访问和路由器管理页都不会再受影响。同样地，如果你发现某个 AI 工具的域名漏分流了，加一行指向你的 AI 策略组即可。</p>
+      <p>至于更进阶的 <strong>Script（JavaScript 脚本覆写）</strong>，适合需要批量给节点改名、按正则过滤掉所有 <code>2x</code> 高倍率节点，或者把多家机场的节点合并到同一个测速组的折腾党。如果只是日常加几条直连或指定节点规则，用上面这种 Merge 写法最稳，也最不容易写错语法导致整份配置罢工。</p>
+
+      <h2>五、订阅链接防泄露与日常保管 5 条底线</h2>
+      <p>比起客户端怎么美化，管好订阅链接本身其实更重要。很多新手遇到的「流量偷跑」「账号被封」，源头都是链接管得太松：</p>
+      <ol>
+        <li><strong>求助截图务必打码 URL：</strong>去论坛、Telegram 群或发工单问排查问题时，千万别把包含完整 <code>token=</code> 的订阅链接截进图里。很多人图省事直接全屏截图，十分钟后套餐流量就被路人刷爆。</li>
+        <li><strong>不要把配置文件传到公开 GitHub 仓库：</strong>不少开发者喜欢用 Git 同步 dotfiles，一不小心把带有节点密码的 Clash 配置文件推到了 Public 仓库，自动化爬虫几秒钟就能扫走。多端同步请改用私密加密的 WebDAV（参考 <a href="/clash/clients/">客户端 WebDAV 同步方案</a>）。</li>
+        <li><strong>慎买“拼车合租”，更别乱借链接：</strong>机场面板大多有在线 IP 数或设备数限制。你把订阅借给室友，室友再转给对象，后台一旦检测到短时间内来自不同省份的并发连接，轻则限速，重则直接清退不退款。</li>
+        <li><strong>养成异常即重置的习惯：</strong>只要发现某天没怎么看视频、流量却暴涨几十 GB，除了先检查是不是误开了 Global 全局模式（详见 <a href="/guides/traffic-calculation/">流量消耗计算指南</a>），第一步就该登录机场面板点击「重置订阅链接」，然后重新导入自己手头的设备。</li>
+        <li><strong>收藏机场防失联页，不要只存旧域名：</strong>订阅域名偶尔会因为网络波动更换。平时在浏览器书签里留一份机场官方公告或防失联入口，遇到更新超时先核对域名，别去搜索引擎搜机场名字——搜出来排在前排的经常是高仿钓鱼站。</li>
+      </ol>
+
+      <h2>六、动手自检：4 步判断一份订阅健不健康</h2>
+      <p>买完月付套餐、把订阅导进客户端之后，别急着直接连上就完事。花两分钟做下面四项检查，能提前避开 80% 的日常糟心体验：</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>检查项</th>
+              <th>怎么看</th>
+              <th>健康标准</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 流量与到期信息</strong></td>
+              <td>看订阅卡片下方是否正常显示剩余流量与重置日期</td>
+              <td>与机场官网后台面板一致，说明直连解析无异常</td>
+            </tr>
+            <tr>
+              <td><strong>2. 节点倍率标注</strong></td>
+              <td>浏览节点名称里是否有 <code>1x</code>、<code>1.5x</code>、<code>2x</code>、<code>0.5x</code> 标识</td>
+              <td>倍率清晰标注，且高倍率专线没有悄悄混进默认自动测速组</td>
+            </tr>
+            <tr>
+              <td><strong>3. 国内分流准确性</strong></td>
+              <td>切到 Rule 模式，打开客户端「连接（Connections）」页面，访问 B 站或百度</td>
+              <td>连接日志里国内域名显示走 <code>DIRECT</code>，而不是走了代理节点白白烧流量</td>
+            </tr>
+            <tr>
+              <td><strong>4. AI / 常用服务分流</strong></td>
+              <td>查看策略组里是否单独拆出 AI / OpenAI / 流媒体分组</td>
+              <td>AI 分组默认避开香港节点，指向美/日/新/台等可用地区</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>如果你平时预算有限，用的是 50GB–60GB 的轻量月付档（比如 <a href="/brands/kuaili/">快狸</a>、<a href="/brands/sujie/">速界</a> 或 <a href="/brands/kexinyun/">可信云</a>），第 2 步和第 3 步尤其关键——一旦国内网盘或系统更新误走了 2x 节点，半个月的流量可能一晚上就没了。如果想先估算自己每月到底需要多少流量，可以用本站的 <a href="/tools/traffic-calculator/">月度流量估算工具</a> 算一笔账。</p>
+
+      <h2>七、关于 Clash 订阅的常见问题</h2>
+      <div class="faq-list">
+        {faqs.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <div class="faq-item__body">{item.a}</div>
+          </details>
+        ))}
+      </div>
 
       <div class="cluster" style="margin-top:2rem;">
-        <a href="/clash/compatibility/" class="btn btn--primary">查看各品牌 Clash 兼容矩阵</a>
-        <a href="/articles/clash-verge-rev-subscription-guide/" class="btn btn--secondary">Clash Verge Rev 导入步骤</a>
+        <a href="/clash/compatibility/" class="btn btn--primary">查看 6 品牌 Clash 兼容矩阵</a>
+        <a href="/articles/clash-verge-rev-subscription-guide/" class="btn btn--secondary">Clash Verge Rev 导入图文步骤</a>
+        <a href="/clash/troubleshooting/" class="btn btn--ghost">导入失败？看故障排查手册</a>
       </div>
     </div>
   </section>

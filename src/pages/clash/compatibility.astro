@@ -2,11 +2,38 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
 import { BRANDS } from '../../data/brands';
+
+const faqs = [
+  {
+    q: '电脑里还装着用了几年的 Clash for Windows，现在一定要换掉吗？',
+    a: '强烈建议尽快换掉。原版 Clash for Windows 已在 2023 年底彻底删库停更，不再修复安全漏洞，也不支持 VLESS-Reality、Hysteria2、TUIC 等如今机场广泛采用的新协议。继续用老客户端，迟早会在某次机场升级节点后遇到解析报错或大面积断连。迁移到 Clash Verge Rev 或 FlClash 只需要几分钟，订阅链接可以直接无缝导入。',
+  },
+  {
+    q: '怎么确认我装的客户端底层到底是不是 Mihomo 内核？',
+    a: '在 Clash Verge Rev 里打开左侧「设置」→「Clash 内核」，默认选中的就是 Mihomo（部分旧版本写着 Clash.Meta，两者是同一套内核，只是更名）。在 FlClash 和 Mihomo Party 里则原生只内置 Mihomo 内核，不需要手动切换。只要内核版本保持在较新状态，现代机场订阅基本都能一次导入成功。',
+  },
+  {
+    q: '为什么同一家机场的订阅，安卓 FlClash 能导入，苹果 Shadowrocket 却要换另一个链接？',
+    a: '因为 FlClash 是纯粹的 Clash/Mihomo 生态客户端，吃的是带完整规则的 YAML 配置；而 Shadowrocket（小火箭）是通用代理工具，更习惯吃 Base64 通用订阅或它自己的配置格式。好在大多数机场后台支持根据 User-Agent 自动识别，如果识别不准，在机场面板直接点对应客户端的复制按钮即可。',
+  },
+  {
+    q: '导入订阅后节点列表是空的，或者只显示了一半节点，是什么原因？',
+    a: '常见有两种情况：第一，机场下发了 Hysteria2 / VLESS 等新协议节点，但你的客户端内核偏旧，自动过滤掉了不认识的协议，只剩下少量 SS/Trojan 节点；第二，你误点了「通用订阅」而不是「Clash 订阅」。先确认客户端已更新到最新 Mihomo 内核，再重新复制 Clash 专用订阅导入。',
+  },
+  {
+    q: '面板里提到的「&flag=meta」或「&flag=clash」参数什么时候需要手动加？',
+    a: '绝大多数时候你不需要手动改链接。只有当你发现机场默认下发的 YAML 里缺少新协议节点（机场为了照顾老用户，有时默认给普通 Clash 格式，隐藏了 Reality/Hy2 节点），且机场公告明确提示需要加参数开启完整节点时，才需要在订阅链接末尾拼接对应参数，或在面板里勾选「Mihomo / Meta 订阅」。',
+  },
+  {
+    q: '本站收录的 6 家品牌，买之前怎么确认在我家宽带上好不好用？',
+    a: '客户端兼容只是第一步，能导入不代表在每条宽带晚高峰都快。不同地区的电信、联通、移动宽带出口差异很大，最稳妥的办法是永远先买 1 个月月付实测 3 到 7 天晚高峰（20:00–23:00），确认延迟、丢包和 AI/视频体验都符合预期再考虑续费。',
+  },
+];
 ---
 
 <BaseLayout
-  title="机场 Clash 订阅兼容矩阵 — Clash Verge Rev / Mihomo / FlClash"
-  description="一键核对全库机场品牌对 Clash Verge Rev、Mihomo 内核、FlClash 及其他主流客户端的原生兼容状态与支持协议。"
+  title="机场 Clash 订阅兼容矩阵与 Mihomo 内核协议全解"
+  description="核对全库 6 大实录机场品牌对 Clash Verge Rev、Mihomo 内核与 FlClash 的原生兼容状态，深入解析 Mihomo vs 原版 Clash 协议支持差异与跨端导入实操。"
   canonicalPath="/clash/compatibility/"
 >
   <section class="page-masthead">
@@ -14,7 +41,7 @@ import { BRANDS } from '../../data/brands';
       <Breadcrumbs items={[{ label: 'Clash 专区', href: '/clash/' }, { label: '客户端兼容矩阵' }]} />
       <div class="kicker">兼容矩阵</div>
       <h1>机场品牌 Clash 订阅兼容性一览</h1>
-      <p class="lead">数据直接同步自本站品牌数据库，帮助您在下单前确认能否原生一键导入现代化 Mihomo 内核客户端。</p>
+      <p class="lead">上方表格直接同步自本站实录品牌数据库，下方则系统讲清 Mihomo 与原版 Clash 的协议分水岭、老客户端报错根源，以及 6 家品牌的跨端导入要点。</p>
     </div>
   </section>
 
@@ -63,6 +90,155 @@ import { BRANDS } from '../../data/brands';
             ))}
           </tbody>
         </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="container container--narrow prose">
+      <div class="direct-answer">
+        <div class="direct-answer__label">核心判断</div>
+        <p>今天再谈「Clash 兼容性」，本质上已经不是问能不能装进老版 Clash，而是问<strong>机场订阅是否原生适配 Mihomo（原 Clash.Meta）内核</strong>。原版 Clash 内核已停止维护，面对 VLESS-Reality、Hysteria2、TUIC 等现代协议会直接报错；只要你把桌面端换成 <a href="/clash/clients/">Clash Verge Rev</a>、手机端换成 FlClash 或 Stash，再配合原生下发 YAML 的机场，绝大多数兼容问题都会自然消失。</p>
+      </div>
+
+      <h2>一、Mihomo vs 原版 Clash 内核：协议兼容全矩阵</h2>
+      <p>很多人以为「Clash」是一个软件，其实它分为两层：你每天点击的窗口叫<strong>图形外壳（GUI）</strong>，真正在后台帮你加密流量、解析规则的叫<strong>代理内核（Core）</strong>。2023 年底原版 Clash 内核与 Clash for Windows 宣布停止维护后，开源社区全面转向 <strong>Mihomo（原名 Clash.Meta）</strong>，它兼容旧版语法，同时补齐了近几年所有主流抗封锁与高速传输协议。</p>
+      <p>下面这张协议对照表，可以让你一眼看明白为什么老客户端越来越难用：</p>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>代理协议 / 特性</th>
+              <th>原版 Clash 内核（已停更）</th>
+              <th>Mihomo 内核（现行标准）</th>
+              <th>常见用途与特点</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Shadowsocks (AEAD)</strong></td>
+              <td>支持</td>
+              <td>支持</td>
+              <td>传统轻量协议，中转/专线机场仍大量使用，手机省电</td>
+            </tr>
+            <tr>
+              <td><strong>Shadowsocks 2022</strong></td>
+              <td>不支持</td>
+              <td>原生支持</td>
+              <td>新一代 SS 加密规范，抗重放攻击与特征识别能力更强</td>
+            </tr>
+            <tr>
+              <td><strong>VMess / Trojan</strong></td>
+              <td>支持基础模式</td>
+              <td>完整支持（含新 TLS 指纹）</td>
+              <td>老牌稳定协议，Mihomo 补充了 uTLS 指纹伪装等进阶字段</td>
+            </tr>
+            <tr>
+              <td><strong>VLESS + XTLS-Vision + Reality</strong></td>
+              <td><strong>不支持（直接报错）</strong></td>
+              <td>原生支持</td>
+              <td>当下最主流的直连/中转抗审查协议，免证书部署、握手快</td>
+            </tr>
+            <tr>
+              <td><strong>Hysteria2 (QUIC/UDP)</strong></td>
+              <td><strong>不支持（直接报错）</strong></td>
+              <td>原生支持</td>
+              <td>基于 UDP 的拥塞控制协议，弱网和高丢包环境下提速明显</td>
+            </tr>
+            <tr>
+              <td><strong>TUIC v5</strong></td>
+              <td><strong>不支持（直接报错）</strong></td>
+              <td>原生支持</td>
+              <td>同样基于 QUIC，适合低延迟并发请求场景</td>
+            </tr>
+            <tr>
+              <td><strong>GEOSITE / Rule-Set 规则集</strong></td>
+              <td>仅支持基础规则</td>
+              <td>原生支持二进制 MRS 规则集</td>
+              <td>加载几万条域名规则几乎不占内存，分流启动速度极快</td>
+            </tr>
+            <tr>
+              <td><strong>Sniffer 域名嗅探</strong></td>
+              <td>无或极弱</td>
+              <td>完整支持</td>
+              <td>解决只带 IP 的请求无法按域名分流的顽疾，对 TUN 模式很关键</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>从表里就能看得很清楚：如果你买的机场只用传统 Shadowsocks 或 Trojan，老客户端或许还能勉强撑一阵；但只要机场为了应对晚高峰波动、降低被干扰概率，往订阅里塞进哪怕一条 VLESS 或 Hysteria2 节点，原版 Clash 就会在解析 YAML 的那一秒直接罢工。</p>
+
+      <h2>二、为什么旧客户端动不动就报错？拆解三个真实根源</h2>
+      <p>不少用户纳闷：上周明明还好好的，怎么今天点了一下更新订阅，电脑里的老版 Clash for Windows 或 ClashX 就弹出一堆英文红字？这通常不是机场把你账号封了，而是订阅配置里出现了旧内核不认识的语法：</p>
+      <ol>
+        <li><strong>未知的 <code>type</code> 协议类型：</strong>最经典的报错是 <code>unsupported proxy type: vless</code> 或 <code>hysteria2</code>。机场在后台加了新线路节点，老内核的解析器翻遍字典也找不到这个协议名，干脆整份配置拒绝加载。</li>
+        <li><strong>新增的 TLS 指纹与传输字段：</strong>哪怕协议本身还是你认识的 Trojan 或 VMess，只要机场在配置里加上了 <code>client-fingerprint: chrome</code>（伪装浏览器指纹）或者 <code>reality-opts</code>、<code>smux</code> 等 Mihomo 专属参数，旧内核在严格校验字段时也可能直接报错退出。</li>
+        <li><strong>规则集格式升级（MRS 二进制规则）：</strong>为了减少手机端内存占用，现在不少订阅模板开始引入 Mihomo 专用的 <code>behavior: domain</code> + <code>format: mrs</code> 规则集。老内核只认纯文本 <code>yaml</code> 或 <code>text</code>，遇到 <code>mrs</code> 就会提示规则加载失败，进而导致分流失效。</li>
+      </ol>
+      <p>所以遇到导入报错时，别急着反复重买套餐或四处找在线转换器，先看一眼自己的客户端版本和内核名——90% 的报错，把客户端升级到最新 Mihomo 生态（例如 <a href="/articles/clash-verge-rev-subscription-guide/">按步骤切换到 Clash Verge Rev</a>）就能当场解决。</p>
+
+      <h2>三、跨端订阅通用的实操策略：一套链接跑遍所有设备</h2>
+      <p>现在大家基本都是「一台电脑 + 一部手机」，甚至还有平板或备用机。一套机场订阅要在 Windows、macOS、Android、iOS 之间顺畅通用，记住下面这套搭配逻辑就够了：</p>
+      <ul>
+        <li><strong>Windows / macOS / Linux 桌面端：</strong>首选 <strong>Clash Verge Rev</strong>，或者界面更轻快的 <strong>FlClash / Mihomo Party</strong>。导入机场的「Clash 订阅」链接后，开启规则模式（Rule），日常写代码或用终端软件按需开 TUN 模式。</li>
+        <li><strong>Android 手机端：</strong>首选 <strong>FlClash</strong>（与桌面端体验高度一致，还能用 WebDAV 同步配置），或者老牌轻量的 <strong>Clash Meta for Android（CMFA）</strong>。同样直接粘贴 Clash YAML 订阅链接。</li>
+        <li><strong>iOS / iPadOS 设备：</strong>苹果区生态相对独立。如果你习惯和电脑端完全一样的 Clash 规则语法，选 <strong>Stash</strong>（付费，直接吃 Clash YAML）；如果追求轻巧、省电且只需要基础节点切换，选 <strong>Shadowrocket（小火箭）</strong>，粘贴机场的通用订阅链接即可。</li>
+      </ul>
+      <p>关于 <strong>User-Agent 自动适配</strong>，这里补一个很实用的细节：很多机场只提供一个「统一订阅地址」，你复制到 Clash Verge Rev 时，软件会自动报上 <code>clash-verge / mihomo</code> 的名号，机场面板收到后吐出完整的 Mihomo YAML；你把<strong>同一条链接</strong>复制到小火箭里，小火箭报上 <code>Shadowrocket</code> 名号，机场又会自动吐出 Base64 节点列表。只有在少数老面板识别失灵时，才需要去后台手动点对应的专用按钮，或在链接后按机场公告附加 <code>&amp;flag=meta</code> 参数。</p>
+
+      <h2>四、多协议混用实战：SS / Trojan / VLESS-Reality / Hysteria2 并不是越新就越快</h2>
+      <p>很多新手升级到 Mihomo 内核后，会下意识觉得「既然支持 Hysteria2 和 VLESS-Reality，那我以后是不是只连这两种新协议、把 Shadowsocks 和 Trojan 全拉黑？」其实完全没必要走极端。协议只是打包和传输流量的方式，<strong>真正决定晚高峰稳不稳、延迟低不低的第一因素是底层线路质量（专线、优质中转还是普通直连），其次才是协议匹配</strong>（详见 <a href="/articles/iepl-vs-iplc-vs-bgp/">IEPL、IPLC 与 BGP 中转线路差异</a>）。</p>
+      <p>在日常同时遇到多种协议的机场节点时，可以按下面这套经验来挑：</p>
+      <ul>
+        <li><strong>IEPL / IPLC 专线或优质中转节点：Shadowsocks / Trojan 反而最香。</strong>因为专线本身已经绕开了公网跨境拥堵，不需要协议层做复杂的伪装和激进重传。SS 和 Trojan 加密开销小、握手快，在手机上挂一天后台也更省电，发热明显更低。</li>
+        <li><strong>晚高峰高丢包或弱网环境：Hysteria2（UDP）提速最明显。</strong>如果你在宿舍校园网、酒店 Wi-Fi 或某些晚高峰丢包严重的移动/联通宽带下，TCP 协议一旦丢包就会触发慢启动把速度打到谷底；此时切到 Hysteria2 这类基于 QUIC/UDP 的激进拥塞控制节点，刷 1080P/4K 视频的起播速度往往会立竿见影。</li>
+        <li><strong>公司内网或严格防火墙环境：优先选 TCP 类的 VLESS / Trojan（443 端口）。</strong>不少企业的路由器或校园网出口会直接对 UDP 流量限速甚至全盘封杀（俗称「Q UDP」）。如果你在公司发现 Hysteria2 或 TUIC 节点全红超时、回到家却飞快，八成就是公司防火墙拦了 UDP，直接切回走 443 端口的 Trojan 或 VLESS-Reality 就能秒连。</li>
+      </ul>
+      <p>另外，手机端用户还要留意一个细节：<strong>省电与发热</strong>。Hysteria2 在高速下载时会频繁发包重传，如果用手机 5G 长时间连着 Hy2 看高清视频，机身发热和掉电速度通常会高于 Shadowsocks/Trojan。所以手机端日常刷文字和社交软件，优先选传统轻量协议，只有网速实在拖不动时再切 UDP 协议。</p>
+
+      <h2>五、本站 6 家实录品牌的导入与使用注意事项</h2>
+      <p>从顶部的兼容矩阵可以看到，目前本站实录核验的 6 家在营品牌全部原生支持 Clash Verge Rev、Mihomo 内核与 FlClash。不过在实际导入和日常使用时，不同定位、不同流量档位的品牌，侧重点并不完全一样：</p>
+
+      <h3>1. 主力百 G 档：光年梯（¥18/120GB）与 极连云（¥18/100GB）</h3>
+      <p><a href="/brands/guangnianti/">光年梯</a>（优惠码 <code>GNT80</code>）与 <a href="/brands/jilianyun/">极连云</a>（优惠码 <code>JLY888</code>）同处 18 元主力甜点区，均采用混合中转/专线架构，节点覆盖香港、日本、新加坡、台湾、美国等常用地区。两家都能在 Clash Verge Rev 和 FlClash 里一键导入。</p>
+      <p><strong>实操提醒：</strong>这类百 G 主力档最常见的使用场景是「办公查资料 + AI 对话 + 适量 1080P 流媒体」。导入后建议第一时间检查客户端里的策略组：把 ChatGPT / Claude / Gemini 对应的分组锁定在<strong>日本、新加坡、美国或台湾</strong>节点，避免默认落到香港节点被 AI 平台拦在门外；同时留意面板里各节点的倍率标注，日常看视频优先选 1x 节点，100GB–120GB 用满整月会非常从容（可参考 <a href="/reviews/guangnianti-review/">光年梯实录评测</a> 与 <a href="/reviews/jilianyun-review/">极连云实录评测</a>）。</p>
+
+      <h3>2. 15 元轻度入门档：快狸（¥15/50GB）、速界（¥15/50GB）与 可信云（¥15/60GB）</h3>
+      <p><a href="/brands/kuaili/">快狸</a>（优惠码 <code>kl888</code>）、<a href="/brands/sujie/">速界</a>（优惠码 <code>sujie888</code>）和 <a href="/brands/kexinyun/">可信云</a>（优惠码 <code>kxy80</code>）均定位 15 元级 BGP 中转轻量月付，原生兼容 Clash / Mihomo 生态，同时也提供 Shadowrocket、v2rayN 兼容支持。</p>
+      <p><strong>实操提醒：</strong>50GB 到 60GB 的月流量，对纯文字查资料、写代码、刷网页和日常 AI 对话绰绰有余，但经不起「误走代理」的浪费。导入后务必确认客户端处在 <strong>Rule（规则）模式</strong>，千万不要开 Global（全局）模式；如果装了电脑端网盘或游戏更新器，顺手在「连接」日志里确认它们走的是 <code>DIRECT</code>。另外，如果你打算拿其中一家当备用线，可以在 Clash Verge Rev 里同时导入两份订阅，主力卡顿时鼠标点一下就能切过去，不用反复删掉重导。</p>
+
+      <h3>3. 25 元专线百 G 档：边缘节点（¥25/100GB）</h3>
+      <p><a href="/brands/bianyuan/">边缘节点</a>（优惠码 <code>xk808</code>）主打 IEPL 专线定位、折前 ¥25/100GB，同样原生支持 Clash Verge Rev、Mihomo 内核、FlClash 以及 Stash / Shadowrocket / v2rayN。</p>
+      <p><strong>实操提醒：</strong>专线类节点在导入后通常会有更细致的线路分组或入口区分，更新订阅后建议不要无脑把所有节点都塞进自动测速（<code>url-test</code>），而是先在晚高峰（20:00–23:00）手动测一下本地宽带到香港、日本、新加坡几条线的实际稳定性，挑 2–3 条最稳的固定使用，既能减少 IP 频繁变动，也能避免无意中切到冷门或高倍率节点。</p>
+
+      <h3>4. 进阶容灾：在 Clash Verge Rev 里同时管理「主力 + 备用」双订阅</h3>
+      <p>不少长期依赖外网的开发者或跨境办公用户，会采用「18 元百 G 主力（如光年梯或极连云）+ 15 元轻量月付备用（如快狸、速界或可信云）」的双线策略。其实你不需要装两个客户端，在 Clash Verge Rev 的「订阅（Profiles）」页面直接把两家的链接都导进去就行：平时点亮主力卡片，一旦某天晚高峰本地运营商出口抽风或主力临时维护，鼠标在订阅列表里点一下备用卡片，1 秒就能无缝切换，原来的系统代理和覆写规则全部照常生效。</p>
+
+      <h2>六、下单前 30 秒兼容性自检清单</h2>
+      <p>无论你最终选的是上面 6 家里的哪一家，还是在看其他服务商，付款前花半分钟核对这 4 件事，能省去事后扯皮的时间：</p>
+      <ol>
+        <li><strong>确认面板是否提供原生 Clash / Mihomo 订阅：</strong>优先选后台直接带「一键导入 Clash」或明确标注支持 Mihomo 的服务商，远离那些还在教你用第三方公开转换站的老旧小站。</li>
+        <li><strong>确认自己所有设备的客户端都已就位：</strong>Windows/macOS 提前装好 Clash Verge Rev，安卓装好 FlClash，iOS 提前确认外区 Apple ID 里已有 Stash 或 Shadowrocket，别付完钱才发现手机上没装软件。</li>
+        <li><strong>确认设备数与同时在线 IP 规则：</strong>如果你有手机、电脑、平板三台设备同时在线，下单前在结算页看一眼是否有设备数限制（部分低价套餐会限制 2–3 台同时在线）。</li>
+        <li><strong>先买月付跑一周，绝不首单直接年付：</strong>兼容性不仅指「能不能导进去」，还包括「在你家电信/联通/移动宽带晚高峰稳不稳」。用最小成本实测一周再做决定，是最稳妥的消费习惯（更多避坑细节见 <a href="/articles/airport-risks-and-buying-checklist/">机场防踩坑购买清单</a>）。</li>
+      </ol>
+
+      <h2>七、兼容性常见问题</h2>
+      <div class="faq-list">
+        {faqs.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <div class="faq-item__body">{item.a}</div>
+          </details>
+        ))}
+      </div>
+
+      <div class="cluster" style="margin-top:2rem;">
+        <a href="/clash/clients/" class="btn btn--primary">对比主流 Clash 客户端选型</a>
+        <a href="/clash/subscription/" class="btn btn--secondary">看懂 YAML 订阅原理</a>
+        <a href="/tools/budget-calculator/" class="btn btn--ghost">用预算计算器算套餐单价</a>
       </div>
     </div>
   </section>

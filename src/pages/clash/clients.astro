@@ -7,37 +7,74 @@ const clients = [
     name: 'Clash Verge Rev',
     platforms: 'Windows / macOS / Linux',
     core: 'Mihomo（原 Clash.Meta）',
-    strengths: '桌面端当前最主流选择。支持完整 YAML 覆写（Override）、脚本合并、TUN 虚拟网卡与现代协议（VLESS-Reality、Hysteria2）。',
+    strengths: '目前桌面端装机量最高、社区最活跃的选择。基于 Tauri 框架构建，内存占用远低于老版 Electron 客户端；完整支持 YAML 覆写（Merge / Script）、TUN 虚拟网卡、WebDAV 云同步以及 VLESS-Reality、Hysteria2 等全部现代协议。',
     bestFor: 'Windows 与 macOS 桌面主力用户',
   },
   {
     name: 'FlClash',
     platforms: 'Android / Windows / macOS / Linux',
     core: 'Mihomo',
-    strengths: '现代化 Material 风格界面，对移动端导入订阅极友好，内置 WebDAV 云同步，适合电脑与手机共用一套配置。',
-    bestFor: '安卓用户及需要跨端同步的多设备用户',
+    strengths: '基于 Flutter 打造的跨平台客户端，界面清爽现代、上手几乎零门槛。移动端和桌面端操作逻辑完全一致，原生内置 WebDAV 同步，非常适合电脑和安卓手机共用一套配置的用户。',
+    bestFor: '安卓主力用户与跨端同步党',
   },
   {
-    name: 'Mihomo（核心生态 / Mihomo Party）',
-    platforms: '全平台',
+    name: 'Mihomo Party',
+    platforms: 'Windows / macOS / Linux',
     core: 'Mihomo 原生内核',
-    strengths: '作为当前 Clash 生态的底层标准制定者，对最新协议、高级 DNS 分流与 GEOSITE/GEOIP 规则支持最及时。',
-    bestFor: '需要深度自定义分流规则的进阶用户',
+    strengths: '专为 Mihomo 内核设计的桌面图形客户端，把内核的高级能力（自定义覆写、子规则、内核切换、定时任务、连接追踪）都做成了可视化开关，省去了大量手改 YAML 的麻烦。',
+    bestFor: '需要深度自定义分流规则的桌面进阶用户',
+  },
+  {
+    name: 'Clash Meta for Android (CMFA)',
+    platforms: 'Android',
+    core: 'Mihomo',
+    strengths: '安卓端最经典的老牌 Mihomo 客户端，体积轻巧、后台保活稳定、耗电控制扎实，支持按 App 分应用代理（黑白名单），适合老机型或追求极简后台常驻的安卓用户。',
+    bestFor: '偏好轻量省电、按应用分流的安卓用户',
+  },
+  {
+    name: 'Stash / Shadowrocket',
+    platforms: 'iOS / iPadOS / macOS (Apple Silicon)',
+    core: '独立原生内核（兼容 Clash 规则或通用协议）',
+    strengths: '苹果生态最稳妥的两款付费工具。Stash 几乎 1:1 复刻 Clash YAML 规则体系与覆写能力；Shadowrocket（小火箭）则以轻量、省电、通吃各类 Base64 通用订阅著称。',
+    bestFor: 'iPhone 与 iPad 用户（需外区 Apple ID 购买）',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Clash Verge Rev 和 FlClash 在电脑上只能选一个的话，怎么挑？',
+    a: '如果你主要在 Windows/macOS 上重度办公、经常需要写自定义覆写脚本（Merge/Script）或细致排查连接日志，选 Clash Verge Rev，它在这个维度最成熟；如果你同时用安卓手机，希望电脑和手机界面长得一模一样、不想折腾脚本，选 FlClash 更省心。',
+  },
+  {
+    q: 'Windows 下装 Clash Verge Rev，选安装包（setup.exe）还是便携版（portable）？',
+    a: '绝大多数普通用户建议直接装标准安装版（setup.exe），因为后续开启 TUN 虚拟网卡模式需要安装系统服务（Service Mode），安装版配合权限初始化最顺手。只有当你需要在 U 盘里随身带配置，或者在没有安装权限的受限环境下才考虑便携版。',
+  },
+  {
+    q: 'iPhone 上能免费装 Clash 吗？为什么 App Store 国区搜不到？',
+    a: '苹果国区 App Store 早已下架所有代理类客户端，所以你必须准备一个美区、港区或日区等外区 Apple ID 才能下载。目前 iOS 端体验最省心、长期维护的都是付费买断软件（如 Shadowrocket 约 $2.99、Stash 约 $3.99），一次购买永久使用，不建议去装来路不明的免费企业签名版，既容易掉签又有隐私风险。',
+  },
+  {
+    q: '系统代理和 TUN 模式可以同时打开吗？',
+    a: '技术上可以同时开，但不建议日常无脑双开。开启 TUN 模式后，本机绝大多数流量（包括浏览器）本身就会被虚拟网卡接管，再叠加系统代理有时会让部分软件出现重复路由或异常断流。一般建议：纯浏览器上网只开「系统代理」；需要代理终端、游戏或桌面端软件时，关掉系统代理、单开「TUN 模式」。',
+  },
+  {
+    q: '为什么我在百度搜出来的「Clash 官网」下载的安装包，打开后要我扫码买 VIP？',
+    a: '那是典型的李鬼网站。真正的 Clash Verge Rev、FlClash、Mihomo Party 全部是免费开源软件，本身不卖节点、不收会员费，也没有所谓的「中文官方高速下载站」。任何在搜索引擎广告位排名靠前、要求付费激活客户端的网站，一律是二次打包的假冒站点，请立刻卸载并改用官方开源仓库下载。',
   },
 ];
 ---
 
 <BaseLayout
-  title="Clash 主流客户端指南 — Clash Verge Rev、FlClash 与 Mihomo"
-  description="原版 Clash 停更后如何选择安全、活跃维护的客户端？对比 Clash Verge Rev、FlClash 与 Mihomo 生态的平台支持与适用人群。"
+  title="Clash 主流客户端指南 — Clash Verge Rev、FlClash、Mihomo Party 与 iOS 选型"
+  description="原版 Clash 停更后如何选择安全、活跃维护的客户端？深度对比 Clash Verge Rev、FlClash、Mihomo Party、CMFA 与 Stash/Shadowrocket，附系统代理 vs TUN 模式差异、WebDAV 同步与防假冒下载避坑。"
   canonicalPath="/clash/clients/"
 >
   <section class="page-masthead">
     <div class="container">
       <Breadcrumbs items={[{ label: 'Clash 专区', href: '/clash/' }, { label: '主流客户端指南' }]} />
       <div class="kicker">客户端选型</div>
-      <h1>现代化 Clash 客户端推荐与对比</h1>
-      <p class="lead">请通过官方开源仓库获取安装包，切勿在来路不明的中文下载站下载二次打包客户端。</p>
+      <h1>现代化 Clash 客户端推荐与选型指南</h1>
+      <p class="lead">原版 Clash for Windows 与 ClashX 早已停更，继续用老版本不仅会频繁报错，还存在安全隐患。下面把各平台真正值得长期使用的开源与原生客户端一次对比清楚。</p>
     </div>
   </section>
 
@@ -56,6 +93,181 @@ const clients = [
             <p style="margin:0;font-size:0.94rem;">{c.strengths}</p>
           </article>
         ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="container container--narrow prose">
+      <div class="direct-answer">
+        <div class="direct-answer__label">30 秒选型结论</div>
+        <p>不想花时间对比参数？按设备直接抄作业：<strong>Windows / macOS 首选 Clash Verge Rev</strong>（想要更轻快或同步安卓选 <strong>FlClash</strong>）；<strong>Android 首选 FlClash</strong>（老机省电选 <strong>Clash Meta for Android</strong>）；<strong>iPhone / iPad 选 Stash 或 Shadowrocket</strong>。这几款都能无缝配合本站收录的 6 家原生 Clash 机场使用。</p>
+      </div>
+
+      <h2>一、全平台客户端核心参数横向对比</h2>
+      <p>同样是跑在 Mihomo 内核上的外壳，不同客户端在内存占用、规则定制和同步能力上的侧重点其实差得挺远。下面这张表把日常真正会影响手感的几项指标摊开来比：</p>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>客户端</th>
+              <th>支持系统</th>
+              <th>开源 / 费用</th>
+              <th>规则覆写能力</th>
+              <th>WebDAV 同步</th>
+              <th>核心短板</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Clash Verge Rev</strong></td>
+              <td>Win / Mac / Linux</td>
+              <td>开源免费</td>
+              <td>极强（YAML Merge + JS 脚本）</td>
+              <td>原生支持</td>
+              <td>无移动端，需搭配 FlClash / Stash</td>
+            </tr>
+            <tr>
+              <td><strong>FlClash</strong></td>
+              <td>Android / Win / Mac / Linux</td>
+              <td>开源免费</td>
+              <td>中等（可视化覆写为主）</td>
+              <td>原生支持</td>
+              <td>高级脚本自定义不如 Verge Rev 灵活</td>
+            </tr>
+            <tr>
+              <td><strong>Mihomo Party</strong></td>
+              <td>Win / Mac / Linux</td>
+              <td>开源免费</td>
+              <td>极强（可视化内核选项丰富）</td>
+              <td>原生支持</td>
+              <td>基于 Electron，内存占用略高于 Tauri</td>
+            </tr>
+            <tr>
+              <td><strong>Clash Meta for Android</strong></td>
+              <td>Android</td>
+              <td>开源免费</td>
+              <td>基础（支持自定义覆写文件）</td>
+              <td>不支持</td>
+              <td>界面偏传统，多端同步需手动导配置</td>
+            </tr>
+            <tr>
+              <td><strong>Stash</strong></td>
+              <td>iOS / iPadOS / macOS</td>
+              <td>闭源付费（买断）</td>
+              <td>强（完整兼容 Clash 覆写）</td>
+              <td>iCloud 同步</td>
+              <td>需外区 Apple ID 购买</td>
+            </tr>
+            <tr>
+              <td><strong>Shadowrocket</strong></td>
+              <td>iOS / iPadOS</td>
+              <td>闭源付费（买断）</td>
+              <td>中等（自有模块语法）</td>
+              <td>iCloud 备份</td>
+              <td>非原生 Clash YAML，适合通用订阅</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>二、按系统平台拆解：你的设备该装哪一个？</h2>
+      <h3>1. Windows 与 macOS 桌面端</h3>
+      <p>桌面端是主力战场。大多数普通用户、学生党和程序员，直接装 <strong>Clash Verge Rev</strong> 最省心：它把 Mihomo 内核的常用能力做得很克制，开箱导入订阅就能用，后续你想给 ChatGPT 单独加规则、或者给某些国内公司内网加直连例外，点开「覆写」就能优雅解决，完全不怕更新订阅冲掉配置（完整导入流程见 <a href="/articles/clash-verge-rev-subscription-guide/">Clash Verge Rev 订阅导入教程</a>）。</p>
+      <p>如果你本身就是折腾型玩家，喜欢在界面里直接调整 DNS 嗅探、Sniffer 开关、自定义定时任务或切换不同版本的 Mihomo 内核，<strong>Mihomo Party</strong> 的可视化程度会让你用得很顺手。而如果你追求「电脑和安卓手机长得一模一样」，那就全套上 <strong>FlClash</strong>。</p>
+
+      <h3>2. Android 手机端</h3>
+      <p>安卓端以前大家常装 Clash for Android，但原版早就停更了。现在主流就两个选择：<strong>FlClash</strong> 界面最贴近现代安卓设计语言，导入订阅、切换策略组、测速一气呵成，且能和桌面版 FlClash 通过 WebDAV 同步配置；如果你的手机内存较小，或者特别看重<strong>分应用代理（只让指定几个海外 App 走代理，其余国内 App 全部直连）</strong>以及极低后台耗电，<strong>Clash Meta for Android（CMFA）</strong> 依然是非常扎实的选择。</p>
+
+      <h3>3. iOS / iPadOS 苹果移动端</h3>
+      <p>iOS 因为系统沙盒限制，没有免费开源的 Mihomo 官方客户端。最稳妥的方案是用外区 Apple ID 在 App Store 买断一款成熟工具：如果你在电脑上已经习惯了 Clash 的策略组和 YAML 规则，且希望手机上直接导入同一条 Clash 订阅链接，选 <strong>Stash</strong>；如果你只想花最少钱、追求轻巧省电且不折腾复杂规则，选 <strong>Shadowrocket（小火箭）</strong>，复制机场面板里的通用订阅链接导入即可。</p>
+
+      <h2>三、系统代理 vs TUN 模式：别再盲目两个都开</h2>
+      <p>装好桌面客户端之后，新手最容易搞混的就是左侧或底部的两个开关：<strong>系统代理（System Proxy）</strong>和 <strong>TUN 模式（虚拟网卡）</strong>。很多「浏览器能上谷歌，但终端/游戏/桌面软件连不上」的故障，根源就在没分清这两者的区别。</p>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              <th>系统代理（System Proxy）</th>
+              <th>TUN 模式（虚拟网卡）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>工作原理</strong></td>
+              <td>在操作系统设置里写入本机代理端口（如 <code>127.0.0.1:7897</code>），软件自己决定听不听话</td>
+              <td>在系统底层创建一张虚拟网卡，直接接管几乎所有出入电脑的 IP 层网络流量</td>
+            </tr>
+            <tr>
+              <td><strong>能代理哪些软件</strong></td>
+              <td>Chrome、Edge、Firefox 等浏览器，以及少数遵循系统代理的桌面软件</td>
+              <td>浏览器 + 终端（Git/npm/pip/curl）+ Docker + 游戏客户端 + UWP 应用 + 几乎所有桌面软件</td>
+            </tr>
+            <tr>
+              <td><strong>权限要求</strong></td>
+              <td>普通用户权限即可，随时一键开关</td>
+              <td>需要管理员权限或安装 Service Mode（服务模式）</td>
+            </tr>
+            <tr>
+              <td><strong>潜在副作用</strong></td>
+              <td>几乎无系统级冲突；个别异常退出时可能残留系统代理设置导致断网</td>
+              <td>可能与公司 SSL VPN、杀毒软件防火墙、游戏加速器（如 UU）争夺路由表</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><strong>日常最省心的用法是：</strong>平时只是用浏览器查资料、看 YouTube、聊网页版 ChatGPT，<strong>单开「系统代理」</strong>就完全够了，最稳定也最不容易和公司软件打架。当你发现命令行拉 GitHub 代码卡死、Python/Node 装依赖超时、或者某个桌面版 AI 客户端（比如 Cursor、Claude Desktop）死活连不上时，再把系统代理关掉，切到 <strong>TUN 模式</strong>（前提是在设置里点一次安装 Service Mode 服务模式）。</p>
+
+      <h2>四、四类真实人群的客户端组合方案（直接照抄）</h2>
+      <p>看完上面一堆参数还是拿不准？直接对号入座下面四套最常见的设备组合，按方案装好基本不会踩坑：</p>
+      <ul>
+        <li><strong>组合 A：纯 Windows / macOS 办公与 AI 用户</strong><br />直接装 <strong>Clash Verge Rev</strong>。导入原生 Clash 订阅后，平时只开「系统代理 + 规则模式（Rule）」，在策略组里把 AI 分组锁定到日本或新加坡节点。不用折腾脚本，内存占用低，开机自启无感运行。</li>
+        <li><strong>组合 B：Windows 电脑 + Android 手机双端党</strong><br />全套直接上 <strong>FlClash</strong>。电脑和手机界面一模一样，配好坚果云 WebDAV 后，在电脑上新增一家机场订阅，手机上点一下同步就能直接用，省去微信来回传链接的麻烦。如果安卓机偏老旧、在意后台耗电，手机端换成 <strong>Clash Meta for Android</strong>。</li>
+        <li><strong>组合 C：MacBook + iPhone + iPad 苹果全家桶</strong><br />Mac 上用 <strong>Clash Verge Rev</strong>（免费且覆写强），iPhone 和 iPad 上用外区 Apple ID 买断 <strong>Stash</strong>（和桌面端共用同一套 Clash YAML 订阅与规则习惯）；如果手机端只是偶尔查资料、不想折腾规则，买 <strong>Shadowrocket（小火箭）</strong> 配合通用订阅更省钱省电。</li>
+        <li><strong>组合 D：程序员 / 开发者（浏览器 + 终端 + Docker + AI IDE）</strong><br />桌面端优先 <strong>Clash Verge Rev</strong> 或 <strong>Mihomo Party</strong>。安装好 Service Mode 服务模式后，写代码、拉 GitHub、装 Python/Node 依赖或用 Cursor/Claude Code 时直接开 <strong>TUN 模式</strong>，彻底告别终端死活不走代理的抓狂体验；同时写一份简单的 Merge 覆写，把公司内网域名和局域网 IP 全部放进 <code>DIRECT</code> 直连白名单。</li>
+      </ul>
+
+      <h2>五、WebDAV 多端同步实操：换电脑、多设备不再反复导入</h2>
+      <p>如果你手里有家里台式机、公司笔记本和安卓手机三台设备，每次换机场、改一条分流规则都要把订阅链接重新发一遍微信再粘贴，非常麻烦。<strong>Clash Verge Rev、FlClash 和 Mihomo Party 都原生内置了 WebDAV 同步功能</strong>，花 5 分钟配好就能一劳永逸：</p>
+      <ol>
+        <li><strong>准备一个合规私密的 WebDAV 空间：</strong>国内用户最方便的是<strong>坚果云</strong>免费版（每月自带一定上传/下载流量，同步几百 KB 的配置文件绰绰有余）。登录网页端进入「账户信息」→「安全选项」→「第三方应用管理」，新增一个应用密码（切记不是你的登录密码）。</li>
+        <li><strong>在主力电脑上先执行「备份（Upload）」：</strong>打开 Clash Verge Rev 的「设置」→「WebDAV 备份」，填入服务器地址（如 <code>https://dav.jianguoyun.com/dav/</code>）、账号邮箱和刚才生成的应用密码，点击测试连接通过后，先点一次<strong>上传备份</strong>。</li>
+        <li><strong>在其他设备上执行「恢复（Restore）」：</strong>在另一台电脑或手机装好客户端，填入同样的 WebDAV 凭据，点击<strong>恢复最新备份</strong>，你的所有订阅链接、覆写规则和基础设置就会完整同步过来。</li>
+      </ol>
+      <p><strong>两条防踩坑提醒：</strong>第一，新设备刚装好、里面还是空的，千万别手滑点成「上传」，否则空配置会把云端旧备份覆盖掉；第二，同步文件里包含你的机场订阅链接，<strong>绝对不要使用来路不明的免费公共 WebDAV，也不要把配置推到公开 GitHub 仓库</strong>（隐私底线见 <a href="/clash/subscription/">订阅防泄露指南</a>）。</p>
+
+      <h2>六、旧客户端迁移与日常升级节奏：别盲目追测试版</h2>
+      <p>如果你现在还在用停更的老版 Clash for Windows 或 ClashX，迁移到 Clash Verge Rev 其实只需要 3 分钟：先打开老客户端的「Profiles」，右键把正在用的机场订阅链接复制出来（或者直接登录机场后台重新复制最新链接）；彻底退出老客户端并关闭它的开机自启，<strong>务必确认系统的代理开关已经复位</strong>；然后安装正版 Clash Verge Rev 并粘贴链接即可。不需要把老软件的配置文件硬塞进新软件，直接重新拉取远端最新 YAML 最干净。</p>
+      <p>另外，装好新客户端后，<strong>没必要一看到 GitHub 弹出 Alpha/Beta 测试版就第一时间更新</strong>。代理工具属于底层网络基础设施，只要当前版本在你的系统上稳如老狗、机场所有节点都能正常解析，每 2 到 3 个月跟进一次正式版（Release）就完全足够。大版本升级前顺手点一次 WebDAV 备份，哪怕新版本出现水土不服，也能立刻回退。</p>
+
+      <h2>七、防假冒官网下载避坑指南：90% 的盗号从装错软件开始</h2>
+      <p>原版 Clash 停更后，中文互联网冒出了大量高仿站点。你在搜索引擎输入「Clash 下载」「Clash Verge 官网」「FlClash 电脑版」，排在前几页的往往是专门做 SEO 投毒的假冒网站。这些假安装包通常会干两件事：轻则内置推广插件、弹窗让你扫码买高价杂牌机场，重则直接植入木马窃取剪贴板、浏览器 Cookie 或加密钱包。</p>
+      <p>想 100% 避开假冒客户端，牢记这 4 条铁律：</p>
+      <ul>
+        <li><strong>铁律 1：只认官方开源 GitHub Releases。</strong>Clash Verge Rev、FlClash、Mihomo Party、Clash Meta for Android 的正版安装包全部托管在 GitHub 对应开源仓库的 Releases 页面下。只要某个中文网页号称「Clash 中文官方唯一指定下载站」，直接关掉。</li>
+        <li><strong>铁律 2：开源客户端永远不收软件费。</strong>上述四款桌面/安卓客户端全部免费开源，没有任何「VIP 加速通道」「注册激活码」或「内置充值入口」。一打开就要你登录手机号或买会员的，100% 是李鬼。</li>
+        <li><strong>铁律 3：无法直连 GitHub 时，宁可用机场面板提供的官方分流镜像，也别乱搜百度。</strong>很多正规机场在用户后台的「使用教程」里会提供校对过的客户端直链或校验值，比自己去搜索引擎碰运气安全得多。</li>
+        <li><strong>铁律 4：核对安装包体积与数字签名/哈希。</strong>正版 Clash Verge Rev 的 Windows 安装包通常在十几 MB 左右；如果你下回来一个只有几百 KB 的「高速下载器.exe」，那绝对是捆绑全家桶的垃圾推广器，立刻删掉。</li>
+      </ul>
+
+      <h2>八、客户端选型常见问题</h2>
+      <div class="faq-list">
+        {faqs.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <div class="faq-item__body">{item.a}</div>
+          </details>
+        ))}
+      </div>
+
+      <div class="cluster" style="margin-top:2rem;">
+        <a href="/articles/clash-verge-rev-subscription-guide/" class="btn btn--primary">看 Clash Verge Rev 详细导入教程</a>
+        <a href="/clash/compatibility/" class="btn btn--secondary">核对 6 家实录机场兼容矩阵</a>
+        <a href="/clash/troubleshooting/" class="btn btn--ghost">客户端连不上？进故障排查手册</a>
       </div>
     </div>
   </section>

@@ -4,18 +4,117 @@ import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
 import PlanTable from '../../components/pricing/PlanTable.astro';
 import { getAllEnrichedPlans } from '../../utils/pricing';
 
+interface ConsumptionRow {
+  scene: string;
+  rate: string;
+  capacity: string;
+  note: string;
+}
+
+interface TrafficFaq {
+  q: string;
+  a: string;
+}
+
+interface TrafficTierProps {
+  minGB: number;
+  maxGB: number;
+  baseGB: number;
+  label: string;
+  title: string;
+  description: string;
+  directAnswer: string;
+  fallbackNotice?: string;
+  consumptionIntro: string;
+  consumptionRows: ConsumptionRow[];
+  multiplierNote: string;
+  strategyHeading: string;
+  strategyBody: string[];
+  savingTips: { title: string; detail: string }[];
+  faq: TrafficFaq[];
+}
+
 export function getStaticPaths() {
-  return [
+  const tiers: { params: { tier: string }; props: TrafficTierProps }[] = [
     {
       params: { tier: '60gb' },
       props: {
-        minGB: 60,
+        minGB: 50,
         maxGB: 120,
+        baseGB: 60,
         label: '60GB 流量机场',
-        title: '60GB 机场套餐推荐 — 轻度浏览与文字办公够用吗',
-        description: '分析 60GB 流量适合的使用场景，对比 60GB–120GB 档位月付、轻量年付及不限时流量包价格。',
+        title: '60GB 机场套餐推荐 — 轻度办公与 AI 对话够用吗？实录对比',
+        description:
+          '拆解 50GB–60GB 流量一个月的真实消耗上限，对比可信云 60GB、快狸 50GB、速界 50GB 与加 3 元升 120GB 光年梯的性价比差异。',
         directAnswer:
-          '60GB/月 足够覆盖纯文字办公、代码检索、ChatGPT/Claude 对话及少量 720P/1080P 视频（约 25 小时内）。若每月使用不足 30GB，也可优先考虑不限时流量包避免月底清零。',
+          '以 1x 常规节点估算，60GB/月 足以覆盖全月网页检索、GitHub 文档、ChatGPT/Claude/Gemini 日常对话，再加上约 20–25 小时 1080P 视频。如果你很少看高清流媒体，50GB–60GB 档位（可信云、快狸、速界，折前均 ¥15/月）刚好够用不浪费；但如果你经常看 YouTube，多加 ¥3 上折前 ¥18 的光年梯（120GB，码 GNT80）或极连云（100GB，码 JLY888）会从容得多。',
+        consumptionIntro:
+          '很多新手对“60GB 到底是多少”没有直观概念。下面按行业常见码率与 1x 倍率节点，把 60GB 拆成四种高频日常场景（注：以下为经验估算，不同平台编码压缩率略有波动）：',
+        consumptionRows: [
+          {
+            scene: '纯文字网页 / 学术检索 / 技术文档',
+            rate: '约 0.15–0.3 GB / 小时',
+            capacity: '约 200–400 小时',
+            note: '图片和文字体积很小，全月重度查资料也很难超过 15GB',
+          },
+          {
+            scene: 'ChatGPT / Claude / Gemini 文本对话与代码辅助',
+            rate: '约 0.05–0.15 GB / 小时',
+            capacity: '全月无压力（约 5–10GB）',
+            note: '纯文本 API 和网页端极省流，但频繁上传高清大图或视频分析会增加消耗',
+          },
+          {
+            scene: 'YouTube / 流媒体 1080P 视频',
+            rate: '约 1.8–2.5 GB / 小时',
+            capacity: '约 24–33 小时',
+            note: '若每天看 1 小时 1080P，仅视频一项就会吃掉 60GB',
+          },
+          {
+            scene: 'YouTube / Netflix 4K 超清视频',
+            rate: '约 6–8 GB / 小时',
+            capacity: '约 7–10 小时',
+            note: '60GB 档位基本不适合 4K 追剧，看几部电影就会见底',
+          },
+        ],
+        multiplierNote:
+          '60GB 本身余量不大，最怕在不知情的情况下连了高倍率节点。比如部分机场会把特定冷门落地或高成本专线标为 1.5x 或 2x 倍率——在 2x 节点下，60GB 实际只能传输 30GB 数据，看十来个小时 1080P 就耗尽了。小流量套餐务必优先选标明 1x（或 0.5x/0.8x）的常规节点。',
+        strategyHeading: '50GB–60GB 档位的理性下单策略',
+        strategyBody: [
+          '在本站 6 家实录品牌中，折前 ¥15/月 档有三款：可信云给 60GB（优惠码 kxy80，综合第 6），快狸（优惠码 kl888，综合第 3）和速界（优惠码 sujie888，综合第 4）各给 50GB。如果你的月均实际代理消耗稳定在 35GB 以内，这三款能把单月绝对支出压到最低。',
+          '但同时要看清“3 元跨档线”：折前 ¥18/月 的光年梯给 120GB（优惠码 GNT80，综合第 1）、极连云给 100GB（优惠码 JLY888，综合第 2）。两档折前只差 3 块钱，叠码后差价更微弱，流量却直接翻倍。只要你预估自己月耗会超过 45GB，直接一步选 100GB–120GB 通常比月底补流量更划算。',
+        ],
+        savingTips: [
+          {
+            title: '把 Clash 锁定在 Rule（规则）模式',
+            detail: '切勿开 Global（全局）模式挂一整天。全局模式下，国内网盘、B 站、微信视频号和系统更新都会走代理隧道，半天就能把 60GB 吃光。',
+          },
+          {
+            title: '关闭网盘与相册的后台自动同步',
+            detail: 'iCloud、OneDrive、Google Photos 在电脑和手机后台静默上传原图或视频时，单次就能消耗数 GB 代理流量，小流量用户建议按需手动同步或配置直连规则。',
+          },
+          {
+            title: 'YouTube 默认清晰度手动固定在 1080P/720P',
+            detail: '高分屏电脑或手机开启“自动画质”时，YouTube 经常默认拉起 1440P 甚至 4K，码率瞬间翻三倍。日常背景听播客或看教程调到 720P/1080P 能省下一大半流量。',
+          },
+        ],
+        faq: [
+          {
+            q: '只用来查 Google、看 GitHub、用 ChatGPT/Claude，60GB 够用吗？',
+            a: '绰绰有余。纯文字办公、代码同步与 AI 对话，一个月的真实代理消耗通常在 10GB–25GB 之间，60GB 甚至能剩下一大半。',
+          },
+          {
+            q: '快狸 50GB 和可信云 60GB 都是折前 ¥15，选哪个？',
+            a: '如果流量卡得很紧、多 10GB 就有安全感，可以看可信云（码 kxy80）；如果想优先从综合排名前列试起，快狸（第 3，码 kl888）和速界（第 4，码 sujie888）是 15 元档的主力参考。不过若预算能多出 3 元，18 元 120GB 的光年梯性价比高出一截。',
+          },
+          {
+            q: '每月月底没用完的流量会结转到下个月吗？',
+            a: '绝大多数按月付费的重置型套餐（包括本站收录的 6 款月付基准档）都是每 30 天按周期重置流量，未用完部分不会累计到下个月。',
+          },
+          {
+            q: '为什么我没怎么看视频，60GB 却掉得很快？',
+            a: '排查三件事：第一，Clash 是否误开了全局模式（Global）；第二，是否连到了 2x/3x 高倍率节点；第三，电脑后台是否有 Steam、Docker、Windows Update 或海外网盘在走代理下载更新。',
+          },
+        ],
       },
     },
     {
@@ -23,11 +122,81 @@ export function getStaticPaths() {
       props: {
         minGB: 100,
         maxGB: 180,
+        baseGB: 100,
         label: '100GB 流量机场',
-        title: '100GB 机场套餐推荐 — 单人日常主力性价比对比',
-        description: '对比 100GB 至 168GB 档位主流机场套餐，解答 100GB 流量一个月够不够用。',
+        title: '100GB 机场套餐推荐 — 单人主力够用度与百 G 实录套餐对比',
+        description:
+          '深度对比本站 3 款 100GB–120GB 实录月付套餐（光年梯 120GB、极连云 100GB、边缘节点 100GB），算清 100GB 一个月能看多少视频与如何省流。',
         directAnswer:
-          '100GB–168GB/月 是单人主力最均衡的起步档位：扣除日常网页与 AI 消耗后，仍可支撑每月约 40–60 小时 1080P 视频观看（以 1x 常规倍率节点估算）。',
+          '100GB–120GB/月 是单人主力最均衡的黄金档位。扣除日常网页浏览、社交与 AI 对话（约 15–25GB）后，还剩 75–95GB 可用于 1080P 流媒体（约 35–45 小时）。本站实录中，折前 ¥18 的光年梯（120GB，每 100GB ¥15，码 GNT80）和极连云（100GB，每 100GB ¥18，码 JLY888）性价比最突出；预算更宽裕且想试 IEPL 专线则可对比折前 ¥25 的边缘节点（100GB，码 xk808）。',
+        consumptionIntro:
+          '对于同时拥有手机和电脑的个人主力用户，100GB–120GB 到底能支撑怎样的日常节奏？以下按 1x 常规节点给出参考拆解：',
+        consumptionRows: [
+          {
+            scene: '日常网页 + 社交（X/Reddit）+ AI 办公',
+            rate: '约 0.5–0.8 GB / 天',
+            capacity: '全月约 15–25 GB',
+            note: '含图文流与常规代码检索，是主力用户最稳定的基础底座',
+          },
+          {
+            scene: 'YouTube / 常规流媒体 1080P 视频',
+            rate: '约 2.0 GB / 小时',
+            capacity: '扣除基础消耗后可看 35–45 小时',
+            note: '折合每天看 1–1.5 小时 1080P，120GB 档位月底仍有缓冲',
+          },
+          {
+            scene: '偶尔观看 4K 视频（每周 2–3 小时）',
+            rate: '约 6–8 GB / 小时',
+            capacity: '每月 8–12 小时约耗 60–80 GB',
+            note: '如果既高频看 4K 又看 1080P，建议留意月底余量或升级 200GB',
+          },
+          {
+            scene: '开发者常规 Git / npm / pip / 轻量容器拉取',
+            rate: '约 5–15 GB / 月',
+            capacity: '完全可纳入 100GB 冗余内',
+            note: '建议国内镜像源走直连，只把必须走海外的源放进代理规则',
+          },
+        ],
+        multiplierNote:
+          '同样是 100GB 套餐，节点倍率直接决定你的真实到手体验。1x 倍率下 100GB 就是完整的 100GB；如果某条流媒体解锁专线标为 1.5x，实际可用量为 66.7GB；若是 2x 节点，则缩水至 50GB。因此在日常刷视频时尽量选 1x 常规节点，只在确实需要解锁特定地区内容时短时切换高倍率节点。',
+        strategyHeading: '3 款百 G 级实录套餐怎么选最不吃亏？',
+        strategyBody: [
+          '第一顺位看光年梯（综合第 1，折前 ¥18/月，120GB，优惠码 GNT80）：它是 6 家实录里唯一在 18 元档给到 120GB 的品牌，折前每 100GB 只要 ¥15.00。多出来的 20GB 刚好兜住月底那几小时高清视频或临时大文件下载。',
+          '第二顺位看极连云（综合第 2，折前 ¥18/月，100GB，优惠码 JLY888）：同为 18 元主力甜点位，每 100GB 折前 ¥18.00，非常适合作为光年梯的同价位横向对比，或直接两家搭配做“主备双百 G”。',
+          '第三顺位看边缘节点（综合第 5，折前 ¥25/月，100GB，优惠码 xk808）：标注 IEPL 专线，但折前单价比前两家贵 7 元/月。更适合已经试过 18 元档、明确想在本地晚高峰对比 IEPL 专线表现的用户，下单记得叠加优惠码缩小差价。',
+        ],
+        savingTips: [
+          {
+            title: '在 Clash Verge Rev 里给 AI 与流媒体做独立分流',
+            detail: '将常用国内服务（微信、钉钉、国内视频、云盘、游戏下载平台）保持在 DIRECT 直连组，只把真正需要的海外域名交给代理，100GB 能轻松撑满整月。',
+          },
+          {
+            title: '善用 Clash 面板的实时流量统计复盘',
+            detail: '使用满一周后打开客户端的连接记录或机场后台看一眼已用流量：如果 7 天用掉不到 25GB，说明 100GB–120GB 非常宽裕；若一周就破 40GB，说明你需要排查全局泄露或考虑 200GB 档位。',
+          },
+          {
+            title: '大体积系统/游戏更新切回直连或暂停代理',
+            detail: 'macOS/Windows 大版本更新、Steam/App Store 下载动辄 10GB–50GB，下载前先确认走直连，别让一次系统升级吃掉半个月的代理流量。',
+          },
+        ],
+        faq: [
+          {
+            q: '100GB 和 120GB 看着只差 20GB，实际体验差别大吗？',
+            a: '价格完全一样（光年梯和极连云折前都是 ¥18/月）的情况下，多 20GB 相当于白送约 8–10 小时 1080P 视频余量，月底不焦虑。除非极连云在你本地运营商线路表现明显更好，否则优先选 120GB 的光年梯更划算。',
+          },
+          {
+            q: '手机和电脑两台设备共用 100GB 够吗？',
+            a: '只要是同一个人使用（看电脑时通常不刷手机视频），双端共用 100GB–120GB 完全够用。注意在手机端同样保持 Rule 规则模式，避免刷国内短视频误走代理。',
+          },
+          {
+            q: '100GB 套餐看 Netflix 4K 能看几集？',
+            a: 'Netflix 4K 平均每小时消耗约 6–7GB，一集 50 分钟的美剧大约 5–6GB。100GB 全用来看 4K 大概能看 15–18 集；如果是常规 1080P（每小时约 2–3GB），则能看 35–45 集。',
+          },
+          {
+            q: '如果这个月不小心用超了 100GB 怎么办？',
+            a: '一般机场后台提供“重置当月流量”或升档补差价功能，但往往不如直接再备一家 15 元/18 元月付灵活（叠码后价格低，还能顺便多一条备用线）。',
+          },
+        ],
       },
     },
     {
@@ -35,11 +204,82 @@ export function getStaticPaths() {
       props: {
         minGB: 150,
         maxGB: 350,
+        baseGB: 200,
         label: '200GB 流量机场',
-        title: '200GB 机场套餐推荐 — 中度流媒体与多设备方案对比',
-        description: '筛选 150GB 至 300GB 主力大流量套餐，比较每 100GB 单位成本与线路架构。',
+        title: '200GB 机场套餐推荐 — 中度流媒体与双梯 220GB 组合方案',
+        description:
+          '针对每月需要 150GB–300GB 的流媒体与多设备用户：拆解 200GB 真实消耗，说明如何用双梯 120G+100G 组合或官网升档获得更高稳定性。',
         directAnswer:
-          '如果每天看 1.5–2 小时 1080P 视频或每周看几小时 4K 流媒体，同时手机与电脑多端挂机，200GB 档位能提供更从容的冗余空间。',
+          '本站实录的 6 款基准月付最高为 120GB（光年梯），没有直接标价 200GB 的单条基准档。但当月需求来到 200GB 左右时，你有两个非常实用的落地办法：① 直接把「光年梯 120GB（折前 ¥18，码 GNT80）+ 极连云 100GB（折前 ¥18，码 JLY888）」组合使用，折前 ¥36 拿到 220GB 流量外加双线防失联容灾；② 先月付测通其中一家基准档，确认晚高峰稳定后，直接在官网面板升级 200GB+ 进阶月付。',
+        fallbackNotice:
+          '档位说明：本站套餐数据库目前统一收录 6 家品牌的基准入门/主力月付（50GB–120GB），暂未单独录入 200GB 进阶档标价。下表优先展示最接近的 3 款 100GB–120GB 基准套餐，你可以任选两家叠加凑齐 220GB（兼顾双线容灾），或先月付试水再在官网面板直接升档至 200GB+。',
+        consumptionIntro:
+          '200GB 档位通常对应“每天稳定看高清视频 + 多端在线”的中度偏重用户。按 1x 常规节点估算，200GB 可以支撑以下组合消耗：',
+        consumptionRows: [
+          {
+            scene: '每日 2 小时 YouTube / Netflix 1080P',
+            rate: '约 4–5 GB / 天',
+            capacity: '全月约 120–150 GB',
+            note: '200GB 档位能让中度追剧党月底不再频繁看流量条',
+          },
+          {
+            scene: '每周 3–4 小时 4K 超清流媒体',
+            rate: '约 6–8 GB / 小时',
+            capacity: '全月约 80–120 GB',
+            note: '配合 1080P 混合观看，200GB 刚好够覆盖全月影音+办公',
+          },
+          {
+            scene: '多设备日常（电脑 + 手机 + 平板）',
+            rate: '约 1.5–2.5 GB / 天',
+            capacity: '全月约 45–75 GB',
+            note: '含社媒图片视频预加载、AI 编程、海外文档与同步',
+          },
+          {
+            scene: '开发者海外依赖 / 容器镜像 / 远程桌面',
+            rate: '约 20–40 GB / 月',
+            capacity: '轻松容纳，不易触发流量焦虑',
+            note: '建议把国内镜像源与大体积静态资源分流直连',
+          },
+        ],
+        multiplierNote:
+          '进入 200GB 档位后，流媒体解锁节点的使用频率会明显提高。不少机场的原生流媒体/专线节点倍率在 1.5x–2x 之间：如果全程挂 1.5x 节点，200GB 实际仅相当于 133GB；全程挂 2x 节点更是直接折半到 100GB。善用 Clash 的规则分流——仅让 Netflix/Disney+ 走指定解锁节点，YouTube 和日常网页继续走 1x 节点——能保住至少 30% 的真实流量。',
+        strategyHeading: '需求超过 120GB 时：双梯 220GB 叠加 vs 单家官网升档',
+        strategyBody: [
+          '方案一（推荐多数人）：双梯叠加 220GB。选光年梯（120GB，折前 ¥18，码 GNT80）+ 极连云（100GB，折前 ¥18，码 JLY888），折前合计 ¥36/月、220GB，叠码后实付往往接近 ¥30。最大好处不仅是流量够了，更在于两家独立节点池互为备份——哪怕一家晚高峰临时波动，你在 Clash 里 3 秒切到另一家，工作和追剧都不中断。',
+          '方案二（适合单设备懒得切订阅的用户）：先花折前 ¥15–¥25 买 1 个月基准档（光年梯、极连云或边缘节点），跑完两周确认所在城市晚高峰稳定、无明显丢包后，再登录该品牌官网面板查看 200GB–300GB 进阶月付，按需升档，绝不在没测过线路前直接买高价大包。',
+        ],
+        savingTips: [
+          {
+            title: '按应用分流倍率，别让所有流量走高倍率节点',
+            detail: '在 Mihomo / Clash Verge Rev 中，把常规网页、YouTube、AI 和流媒体分到不同代理组：日常走 1x 低成本高速节点，只有特定地区限制服务才走高倍率解锁节点。',
+          },
+          {
+            title: '关闭推特/X、Instagram、YouTube 首页的自动播放预览',
+            detail: '移动和桌面端的信息流自动预加载高清视频非常偷流量，关掉自动播放后，每月随手就能省出 15GB–30GB。',
+          },
+          {
+            title: '多设备共享时核对“同时在线设备数”',
+            detail: '如果你在电脑、手机、iPad 和电视上同时使用，下单前或升档前务必在官网套餐页看清同时在线 IP/设备上限，避免多人/多端并发触发封禁。',
+          },
+        ],
+        faq: [
+          {
+            q: '为什么 200GB 页面展示的是 100GB–120GB 的套餐？',
+            a: '因为本站数据库严格核验并收录了 6 家品牌的基准月付标价（最高 120GB），不虚构未核验的高档位价格。对于 200GB 需求，你可以直接用表内两家百 G 档叠加出 220GB（如光年梯 + 极连云），或在试用基准档满意后于官网面板升档。',
+          },
+          {
+            q: '买两家 100GB+ 叠加，切换起来会不会很麻烦？',
+            a: '不麻烦。在 Clash Verge Rev 或 FlClash 里同时导入两条订阅即可，上半月用光年梯 120GB，下半月或遇到波动时一键切到极连云 100GB；进阶玩家还能用 proxy-providers 把两家合并到同一个配置文件里自动分流。',
+          },
+          {
+            q: '每天看 2 小时 YouTube 1080P，200GB 够吗？',
+            a: '每天 2 小时 1080P 按 2GB/小时算，一个月约 120GB；再算上日常网页、AI 和社交约 30–50GB，总计 150–170GB，200GB（或双梯 220GB）刚好留出舒适余量。',
+          },
+          {
+            q: '200GB 档位有没有必要买年付来省钱？',
+            a: '不建议首次下单就买年付。200GB 级别的年付通常需要一次性掏出 300–500 元，风险集中；按月付或双梯月付虽然单月看似多花几块，但保留了随时换掉变慢机场的主动权。',
+          },
+        ],
       },
     },
     {
@@ -47,11 +287,83 @@ export function getStaticPaths() {
       props: {
         minGB: 300,
         maxGB: 600,
+        baseGB: 500,
         label: '500GB 流量机场',
-        title: '500GB 机场套餐推荐 — 重度影音与多设备高流量对比',
-        description: '整理 300GB–500GB 级高流量机场套餐，重点比较单位流量单价与官方/专线选项。',
+        title: '500GB 机场套餐推荐 — 重度 4K 影音、跨境同步与大流量升档指南',
+        description:
+          '面向月耗 300GB–500GB 的重度影音与多设备用户：拆解 500GB 消耗模型、倍率与限速核对清单，以及基于本站百 G 基准档的测通升档路径。',
         directAnswer:
-          '500GB 档位适合高频 4K 流媒体、远程云盘同步及程序员高频拉取海外容器/依赖包的场景，单位流量成本通常明显低于小流量档位。',
+          '月耗来到 300GB–500GB 级别，通常意味着高频 4K 流媒体、家庭多设备共享或程序员/创作者大体积跨境传输。由于本站 6 家实录基准月付最高为 120GB，建议采取“先测基准档 → 确认晚高峰不限速 → 官网升档 500GB 或多梯分流”的两步法：先用折前 ¥18 的光年梯（120GB，码 GNT80）或极连云（100GB，码 JLY888）、折前 ¥25 的边缘节点（100GB，码 xk808）实测你家宽带晚高峰带宽，确认不卡顿再买大流量包。',
+        fallbackNotice:
+          '档位说明：本站数据库当前仅收录 6 家品牌的基准月付（最高 120GB）。下表列出 3 款百 G 级主力基准套餐，建议重度用户先花十几到二十几元实测晚高峰速率与节点倍率，验证稳定后再到官网面板选择 300GB–500GB 高阶月付，避免盲买高价大流量包踩雷。',
+        consumptionIntro:
+          '500GB 已经属于个人与小家庭的“重度大流量”门槛。按 1x 常规节点估算，500GB 的典型使用画像如下：',
+        consumptionRows: [
+          {
+            scene: '每日 2 小时 YouTube / Netflix 4K HDR 视频',
+            rate: '约 6–8 GB / 小时',
+            capacity: '全月约 360–480 GB',
+            note: '真正把流量拉到 500GB 的头号主力通常是客厅电视/大屏 4K 追剧',
+          },
+          {
+            scene: '多设备家庭共享（3–5 台设备同时在线）',
+            rate: '约 10–15 GB / 天',
+            capacity: '全月约 300–450 GB',
+            note: '含多台手机/平板刷视频、电脑办公与智能电视流媒体',
+          },
+          {
+            scene: '重度开发者 / 视频创作者跨境同步',
+            rate: '约 50–150 GB / 月',
+            capacity: '可与日常影音共存于 500GB 内',
+            note: '如上传 4K 素材到 YouTube、高频拉取海外 Docker/AI 模型权重',
+          },
+          {
+            scene: '全月 1080P 重度播放（每天 5–6 小时）',
+            rate: '约 10–12 GB / 天',
+            capacity: '全月约 300–360 GB',
+            note: '适合习惯全天开着海外直播或背景视频的用户',
+          },
+        ],
+        multiplierNote:
+          '500GB 用户对倍率的敏感度是小流量用户的十倍：同样看 300GB 的 4K 内容，在 1x 节点下还剩 200GB，在 2x 节点下直接欠费 100GB。升档 500GB 套餐前，务必在基准月付测试阶段逐一查看香港、日本、新加坡、台湾、美国等常用 4K 节点的实际倍率标识。',
+        strategyHeading: '300GB–500GB 重度用户的 3 步安全采购法',
+        strategyBody: [
+          '第一步：花小钱测大盘。永远不要一上来就付 60–100 元买陌生机场的 500GB 大包。先买 1 个月基准档（如光年梯 ¥18/120GB、极连云 ¥18/100GB 或边缘节点 ¥25/100GB），专门在周五到周日晚上 20:30–23:00 连续播 4K 视频，观察缓冲速度和是否触发限速。',
+          '第二步：核对官网大流量档的隐性条款。很多机场 500GB 套餐在结算页会写明“峰值限速（如 200Mbps/500Mbps）”“同时在线 IP 数上限”以及“禁止 BT/PT 磁力下载”。这些条款直接关系到家庭软路由或创作者会不会被风控暂停服务。',
+          '第三步：重要工作流与大流量影音做物理隔离。如果你既要重度看 4K，又要保证白天写代码、开会、用 AI 绝对不断线，建议“一条大流量档专供影音/下载 + 一条 ¥15–¥18 基准档（如快狸/极连云）专供办公与 AI”，互不抢占流量和风控额度。',
+        ],
+        savingTips: [
+          {
+            title: '严禁把 BT/PT 磁力和大型网盘同步放进机场代理',
+            detail: '几乎所有商用机场都明令禁止 BT/PT 下载，不仅会瞬间烧干 500GB 流量，还极易因为版权投诉（DMCA）触发账号封禁。下载客户端务必绑定直连网卡或配置直连规则。',
+          },
+          {
+            title: '在软路由/主客户端里启用精细 GeoSite 分流',
+            detail: '家庭场景下如果全屋走软路由代理，务必使用更新及时的 geosite/geoip 规则集，把国内视频（爱优腾、B 站、抖音）和国内游戏下载彻底剥离出代理流量。',
+          },
+          {
+            title: '合理区分“真 4K 大屏”与“小屏手机”画质',
+            detail: '客厅 65 寸电视看 4K 确实爽，但 6 寸手机屏幕上看 4K 和 1080P 肉眼差距极小，流量消耗却差 3 倍。把手机端默认画质限制在 1080P，每月能轻松省下 100GB 以上。',
+          },
+        ],
+        faq: [
+          {
+            q: '单月用 500GB，是不是直接买“无限流量机场”更省心？',
+            a: '警惕“无限流量”字眼。真正靠谱的按量专线机场很少提供廉价无限流量；市面上标榜无限流量的低价站，往往附带严格限速（比如 20–50Mbps）、公平使用原则（FUP，用超一定额度直接降速到几 Mbps）或晚高峰严重拥塞。明码标价 500GB 的正规按量档反而更透明。',
+          },
+          {
+            q: '家庭 4 台设备共用，500GB 应该买单家升档还是买两家？',
+            a: '如果是客厅电视 + 几台手机电脑，单家升档配合软路由统一配置最省心；但建议手里额外保留一条 ¥15 档（如快狸/可信云）或 ¥18 档（光年梯/极连云）作为应急备用，防止主力维护时全屋断外网。',
+          },
+          {
+            q: '怎么在买 500GB 之前测试这家机场晚高峰撑不撑得住 4K？',
+            a: '先买表内 ¥18 的光年梯/极连云或 ¥25 的边缘节点月付基准档，在晚上 21:00 左右打开 YouTube 4K 60fps 视频并右键开启“详细统计信息”，观察连接速率是否稳定流畅、有无频繁转圈，跑满一周满意后再在官网升档。',
+          },
+          {
+            q: '上传视频到 YouTube 或同步网盘，上传流量也算进 500GB 吗？',
+            a: '算的。绝大多数机场按“上行 + 下行双向流量之和”计费，再乘以节点倍率。例如通过 1x 节点上传 50GB 视频素材，后台就会扣除 50GB 流量。',
+          },
+        ],
       },
     },
     {
@@ -59,30 +371,135 @@ export function getStaticPaths() {
       props: {
         minGB: 500,
         maxGB: 10000,
+        baseGB: 1000,
         label: '1TB 大流量机场',
-        title: '1TB 大流量机场推荐 — 超大流量套餐单价与限制分析',
-        description: '筛选 500GB 至 1TB 超大流量机场套餐，对比每 100GB 成本、设备上限与速率说明。',
+        title: '1TB 大流量机场推荐 — 超大流量核对清单、分流优化与升档路径',
+        description:
+          '深度分析 1TB（1000GB）超大流量需求：为什么很多以为需要 1TB 的用户其实被规则泄露偷跑了流量？拆解实测升档与多梯架构。',
         directAnswer:
-          '1TB（1000GB）套餐适合重度影音、多设备家庭共享或大体积跨境同步需求。选购时除了看总流量，务必核对节点倍率与是否限速/限设备数。',
+          '真正每月合法合规消耗掉 1TB（1000GB）海外代理流量的个人用户其实非常少——通常只出现在全天候 4K 流媒体家庭、海外视频创作者或高频拉取大模型/数据集的开发者身上。如果你预算打算投入 1TB 档位，强烈建议先做两件事：① 检查客户端是否因全局模式或后台同步“虚高”了流量；② 先用本站 100GB–120GB 基准月付（光年梯、极连云、边缘节点）实测晚高峰带宽与倍率，验证无明显限速后再去官网面板选购 1TB 档位。',
+        fallbackNotice:
+          '档位说明：本站 6 家实录基准套餐统一为 50GB–120GB 月付入口档，不含 1TB 级超高流量标价。下表提供 3 款百 G 级主力基准套餐作为“低成本探路档”：先花 ¥18–¥25 实测所在地区晚高峰速度与节点倍率，确认满意后再到官网升档至大流量套餐，比盲买百元大包稳妥得多。',
+        consumptionIntro:
+          '把 1TB（1000GB）放到真实生活里，究竟需要多高的使用强度才能用完？按 1x 常规节点估算如下：',
+        consumptionRows: [
+          {
+            scene: '每日 4–5 小时 4K HDR 超清流媒体',
+            rate: '约 6–8 GB / 小时',
+            capacity: '全月约 720–1000 GB',
+            note: '几乎等同于客厅大屏每天连续播放两三部 4K 电影',
+          },
+          {
+            scene: '小型工作室 / 家庭多端全天候高频使用',
+            rate: '约 25–35 GB / 天',
+            capacity: '全月约 750–1000 GB',
+            note: '多台设备并发，需格外核对官网套餐的同时在线 IP/设备限制',
+          },
+          {
+            scene: 'AI 开发者 / 跨境素材高频下载与上传',
+            rate: '约 300–600 GB / 月',
+            capacity: '可承载大体积数据集、模型权重与 4K 成片传输',
+            note: '注意机场按双向（上传+下载）计费，且切勿触碰 BT/PT 红线',
+          },
+          {
+            scene: '纯 1080P 视频连续播放',
+            rate: '约 2.0 GB / 小时',
+            capacity: '约 500 小时（每天 16+ 小时）',
+            note: '如果只看 1080P 却用掉 1TB，90% 概率存在全局泄露或高倍率扣费',
+          },
+        ],
+        multiplierNote:
+          '在 1TB 级别，每差 0.5x 倍率就意味着几百 GB 的真金白银。选购前除了看总流量，务必确认三点：第一，常用低延迟节点（香港/日本/新加坡/台湾）是不是 1x 倍率；第二，单月用量过大时是否存在隐形限速（FUP 降速机制）；第三，重置周期是按自然月还是按购买日 30 天滚动。',
+        strategyHeading: '面对 1TB 超大流量需求：先“瘦身”再“升档”',
+        strategyBody: [
+          '第一步，给流量做一次彻底体检。很多读者觉得自己每月需要 1TB，结果打开 Clash 日志一看：Steam 游戏更新、国内云盘备份、iOS/macOS 系统更新、甚至国内直播 App 全在走代理。把 Clash 切回精细 Rule 模式并排除大体积国内/直连下载后，真实海外刚需往往瞬间降到 150GB–300GB，一年能省下大几百元。',
+          '第二步，先测基准月付，绝不盲冲高价年付。1TB 档位在各家官网的月费都不低，如果直接付半年或一年，万一两个月后线路缩水或开始限速，沉没成本极高。先从本站表内的光年梯（¥18/120GB，码 GNT80）、极连云（¥18/100GB，码 JLY888）或边缘节点（¥25/100GB，码 xk808）入手测通本地运营商晚高峰，再按月升档。',
+          '第三步，大流量下载与核心办公彻底解耦。把高消耗的 4K 影音和大体积海外拉取放在大流量主包上，同时单独配一条 ¥15–¥18 档（如快狸/极连云）专门给 SSH、代码仓库、AI 对话和重要账号使用，既防止下载跑满带宽拖慢办公延迟，也能在主包临时维护时保底不断联。',
+        ],
+        savingTips: [
+          {
+            title: '把大模型/开源镜像下载尽量切到国内合规镜像或直连 CDN',
+            detail: 'PyPI、npm、Docker Hub、HuggingFace 镜像、GitHub Releases 加速等场景如果全走商用机场代理，极易烧干流量且受限于节点带宽；做好分流规则能省掉一半以上冤枉流量。',
+          },
+          {
+            title: '核对软路由 TUN 模式下的广播/局域网回环流量',
+            detail: '不少软路由用户在配置 Clash/Mihomo TUN 模式时，如果未正确排除内网网段（192.168.x.x / 10.x.x.x）或 NAS 同步流量，会导致异常消耗统计。',
+          },
+          {
+            title: '远离任何 BT/PT 种子与未授权爬虫脚本',
+            detail: '商用机场的落地机房对 DMCA 版权投诉和异常高并发扫描极为敏感，1TB 套餐不等于可以拿来挂 PT 或高频抓包，触犯服务条款会直接清退且不退款。',
+          },
+        ],
+        faq: [
+          {
+            q: '个人用户真的有必要买到 1TB 套餐吗？',
+            a: '除非你家客厅电视每天稳定播 3–4 小时以上 4K 流媒体，或者你每天要向海外上传/下载几十 GB 素材，否则绝大多数个人用户做好 Clash 规则分流后，100GB–300GB 就完全够用了。',
+          },
+          {
+            q: '为什么 1TB 专题没有直接列出 1TB 价格表？',
+            a: '本站坚持只展示核验过的实录基准套餐（6 家品牌均为 50GB–120GB 月付入口），不搬运未经核验的第三方高价传言。你可以先选表内百 G 基准档低成本测通线路，满意后再于官网后台按实时价格升档。',
+          },
+          {
+            q: '1TB 大流量套餐支持全家人或小团队一起用吗？',
+            a: '必须先看官网套餐页的“同时在线设备数/IP 上限”条款。有些大流量套餐虽然给了 1TB，但仍然限制同时在线 3–5 台设备；超过限制可能触发限速或暂时封禁订阅。',
+          },
+          {
+            q: '如果我每月需要 1TB，且对固定静态 IP 有要求，机场合适吗？',
+            a: '普通共享节点机场（无论流量多大）都是多人共享出口 IP，适合看视频、查资料和常规开发。如果你的核心需求是跨境电商店铺多开或社媒高权重养号，需要的是独立原生静态住宅 IP，而不是单纯买大流量机场。',
+          },
+        ],
       },
     },
   ];
+
+  return tiers;
 }
 
 const { tier } = Astro.params;
-const { minGB, maxGB, label, title, description, directAnswer } = Astro.props;
+const {
+  minGB,
+  maxGB,
+  baseGB,
+  label,
+  title,
+  description,
+  directAnswer,
+  fallbackNotice,
+  consumptionIntro,
+  consumptionRows,
+  multiplierNote,
+  strategyHeading,
+  strategyBody,
+  savingTips,
+  faq,
+} = Astro.props as TrafficTierProps;
 
-const matchedPlans = getAllEnrichedPlans()
+const allPlans = getAllEnrichedPlans();
+const matchedPlans = allPlans
   .filter((p) => p.effectiveTrafficGB >= minGB && p.effectiveTrafficGB <= maxGB)
-  .sort((a, b) => (a.costPer100GB ?? 999) - (b.costPer100GB ?? 999));
+  .sort((a, b) => a.brand.rank - b.brand.rank);
+
+const isFallback = matchedPlans.length === 0;
+const fallbackPlans = allPlans
+  .filter((p) => p.effectiveTrafficGB >= 100)
+  .sort((a, b) => a.brand.rank - b.brand.rank);
+
+const displayPlans = isFallback ? fallbackPlans : matchedPlans;
+
+const multiplierMath = [
+  { mult: '0.5x 低倍率节点', usable: `${Math.round(baseGB / 0.5)} GB`, impact: '实际可用流量翻倍（多为冷门或直连落地）' },
+  { mult: '1.0x 常规节点', usable: `${baseGB} GB`, impact: '标准口径，买多少用多少，日常主力首选' },
+  { mult: '1.5x 进阶专线节点', usable: `${Math.round(baseGB / 1.5)} GB`, impact: '真实可用量缩水约 33%，建议仅按需使用' },
+  { mult: '2.0x 高倍率节点', usable: `${Math.round(baseGB / 2)} GB`, impact: '真实可用量腰斩，看视频务必避开长期挂机' },
+];
 ---
 
 <BaseLayout title={title} description={description} canonicalPath={`/traffic/${tier}/`}>
   <section class="page-masthead">
     <div class="container">
       <Breadcrumbs items={[{ label: '流量专题', href: '/traffic/' }, { label }]} />
-      <div class="kicker">流量档位专题</div>
-      <h1>{label}：适用场景与套餐对比</h1>
+      <div class="kicker">流量档位专题 · {baseGB >= 1000 ? '1TB' : `${baseGB}GB`}/月</div>
+      <h1>{label}：真实够用度拆解与套餐选型</h1>
       <p class="lead">{description}</p>
     </div>
   </section>
@@ -90,19 +507,168 @@ const matchedPlans = getAllEnrichedPlans()
   <section class="section">
     <div class="container">
       <div class="direct-answer">
-        <div class="direct-answer__label">流量够用度参考</div>
+        <div class="direct-answer__label">本流量档核心结论</div>
         <p>{directAnswer}</p>
       </div>
 
-      <PlanTable plans={matchedPlans} showRank={true} caption={`${label}参考套餐`} />
+      {isFallback && fallbackNotice && (
+        <div class="panel--disclosure" style="margin-bottom:1.5rem;">
+          <strong>基准套餐与升档说明：</strong>
+          {fallbackNotice}
+        </div>
+      )}
 
-      <div class="cluster" style="margin-top:2rem;">
-        <a href="/traffic/60gb/" class="btn btn--ghost btn--sm">60GB</a>
-        <a href="/traffic/100gb/" class="btn btn--ghost btn--sm">100GB</a>
-        <a href="/traffic/200gb/" class="btn btn--ghost btn--sm">200GB</a>
-        <a href="/traffic/500gb/" class="btn btn--ghost btn--sm">500GB</a>
-        <a href="/traffic/1tb/" class="btn btn--ghost btn--sm">1TB</a>
-        <a href="/tools/traffic-calculator/" class="btn btn--primary btn--sm">用流量计算器精确估算</a>
+      <div class="section-header" style="margin-bottom:1.5rem;">
+        <div class="section-header__copy">
+          <h2>
+            {isFallback
+              ? '百 G 级主力基准套餐（支持双梯叠加或官网升档）'
+              : `${label}适配实录套餐对比`}
+          </h2>
+          <p>按综合排名（#1–#6）展示，所有标价均为折前月付，结账使用优惠码实付更低。</p>
+        </div>
+        <a href="/tools/traffic-calculator/" class="btn btn--secondary btn--sm">用流量计算器精确估算</a>
+      </div>
+
+      <PlanTable plans={displayPlans} showRank={true} caption={`${label}参考套餐`} />
+
+      <div class="cluster" style="margin-top:1.75rem;">
+        <a href="/traffic/60gb/" class={`btn btn--sm ${tier === '60gb' ? 'btn--primary' : 'btn--ghost'}`}>60GB</a>
+        <a href="/traffic/100gb/" class={`btn btn--sm ${tier === '100gb' ? 'btn--primary' : 'btn--ghost'}`}>100GB</a>
+        <a href="/traffic/200gb/" class={`btn btn--sm ${tier === '200gb' ? 'btn--primary' : 'btn--ghost'}`}>200GB</a>
+        <a href="/traffic/500gb/" class={`btn btn--sm ${tier === '500gb' ? 'btn--primary' : 'btn--ghost'}`}>500GB</a>
+        <a href="/traffic/1tb/" class={`btn btn--sm ${tier === '1tb' ? 'btn--primary' : 'btn--ghost'}`}>1TB</a>
+        <a href="/tools/budget-calculator/" class="btn btn--ghost btn--sm">按预算反向筛选</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--surface">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-header__copy">
+          <h2>{baseGB >= 1000 ? '1TB' : `${baseGB}GB`} 一个月能用多久？分场景消耗参考</h2>
+          <p>{consumptionIntro}</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>使用场景</th>
+              <th>常见消耗速率（经验估算）</th>
+              <th>{baseGB >= 1000 ? '1TB' : `${baseGB}GB`} 约可支撑</th>
+              <th>实操提示</th>
+            </tr>
+          </thead>
+          <tbody>
+            {consumptionRows.map((row) => (
+              <tr>
+                <td style="font-weight:600;">{row.scene}</td>
+                <td class="font-num">{row.rate}</td>
+                <td class="font-num" style="color:var(--brand-forest);font-weight:600;">{row.capacity}</td>
+                <td style="color:var(--ink-secondary);">{row.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="badge badge--caution" style="margin-bottom:0.75rem;">倍率算账</div>
+          <h2 style="margin-top:0;font-size:1.35rem;">节点倍率如何影响 {baseGB >= 1000 ? '1TB' : `${baseGB}GB`} 真实可用量？</h2>
+          <p style="font-size:0.93rem;line-height:1.8;color:var(--ink-secondary);">{multiplierNote}</p>
+          <div class="table-wrap" style="margin-top:1rem;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>节点倍率</th>
+                  <th>实际可传输</th>
+                  <th>影响说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                {multiplierMath.map((m) => (
+                  <tr>
+                    <td style="font-weight:600;">{m.mult}</td>
+                    <td class="font-num" style="color:var(--brand-forest);font-weight:600;">{m.usable}</td>
+                    <td style="color:var(--ink-secondary);font-size:0.85rem;">{m.impact}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel panel--featured">
+          <div class="badge badge--forest" style="margin-bottom:0.75rem;">选购与扩容思路</div>
+          <h2 style="margin-top:0;font-size:1.35rem;">{strategyHeading}</h2>
+          <div class="stack-sm" style="line-height:1.85;color:var(--ink-secondary);font-size:0.94rem;">
+            {strategyBody.map((para) => (
+              <p style="margin:0;">{para}</p>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--surface">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-header__copy">
+          <h2>Clash Rule 模式省流实操技巧</h2>
+          <p>很多时候流量不够用不是套餐太小，而是客户端分流没配好导致国内或后台流量偷跑。</p>
+        </div>
+        <a href="/clash/troubleshooting/" class="btn btn--ghost btn--sm">查看 Clash 排查指南</a>
+      </div>
+
+      <div class="grid-3">
+        {savingTips.map((tip, idx) => (
+          <div class="panel">
+            <div class="badge badge--forest" style="margin-bottom:0.75rem;">省流技巧 0{idx + 1}</div>
+            <h3 style="margin-top:0;font-size:1.05rem;">{tip.title}</h3>
+            <p style="margin-bottom:0;font-size:0.92rem;line-height:1.8;color:var(--ink-secondary);">{tip.detail}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-header__copy">
+          <h2>{label}常见问题（FAQ）</h2>
+          <p>解答不同流量档位用户最关心的重置规则、多设备共享与倍率细节。</p>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        {faq.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <div class="faq-item__body">{item.a}</div>
+          </details>
+        ))}
+      </div>
+
+      <div class="panel panel--tinted" style="margin-top:2rem;">
+        <div style="font-weight:600;margin-bottom:0.65rem;">延伸阅读与实用工具</div>
+        <div class="cluster">
+          <a href="/guides/traffic-calculation/" class="btn btn--ghost btn--sm">流量计算方法教程</a>
+          <a href="/guides/airport-lines/" class="btn btn--ghost btn--sm">机场线路架构科普</a>
+          <a href="/tools/traffic-calculator/" class="btn btn--ghost btn--sm">在线流量计算器</a>
+          <a href="/reviews/guangnianti-review/" class="btn btn--ghost btn--sm">光年梯 120GB 评测</a>
+          <a href="/reviews/jilianyun-review/" class="btn btn--ghost btn--sm">极连云 100GB 评测</a>
+          <a href="/reviews/bianyuan-review/" class="btn btn--ghost btn--sm">边缘节点 100GB 评测</a>
+        </div>
       </div>
     </div>
   </section>

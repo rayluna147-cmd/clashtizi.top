@@ -9,7 +9,7 @@ updatedDate: "2026-12-02"
 keywords: ["Clash Verge Rev 怎么用", "Clash 订阅导入", "Clash 规则模式", "Clash Verge Rev TUN模式", "Clash Verge Rev 覆写教程"]
 directAnswer: "在 Clash Verge Rev 中使用机场订阅只需四步：① 从机场后台复制 Clash/Mihomo 专用 YAML 订阅链接；② 在「订阅（Profiles）」页粘贴链接并点击导入；③ 选中该订阅，并在「代理（Proxies）」页确认模式为「规则（Rule）」且为日常与 AI 服务选定合适节点；④ 在「设置（Settings）」中按需开启「系统代理」（常规浏览器）或安装服务模式后开启「TUN 模式」（终端/全接管）。"
 readingMinutes: 24
-relatedBrands: ["guangsuyun", "qingyunti", "youtu", "wgetcloud"]
+relatedBrands: ["guangnianti", "jilianyun", "sujie", "bianyuan"]
 faq:
   - q: "Clash Verge Rev 应该开「系统代理」还是「TUN 模式」？可以同时开吗？"
     a: "普通浏览器上网、查资料、看网页视频，仅开「系统代理」就足够且最省资源；如果你使用终端命令行（Git/npm/pip/curl）、不支持系统代理的桌面软件或需要全系统接管，则应安装服务模式后开启「TUN 模式」。一般建议二选一，尤其开启 TUN 模式后可以关闭系统代理，避免部分软件出现代理链路冲突或重复封装。"
@@ -32,7 +32,7 @@ references:
 featured: true
 ---
 
-> **技术说明与透明披露**：本文基于 Clash Verge Rev 与 Mihomo（原 Clash.Meta）公开开源文档及标准网络协议机制编写，所有 YAML 与 JavaScript 覆写示例均遵循 Mihomo 现行配置规范，可直接作为配置模板按需调整。文中提及的机场品牌仅作为原生 Clash/Mihomo 订阅兼容场景的公开参考；其中 [光速云](/brands/guangsuyun/) 为本站合作推广品牌，完整商业披露详见 [合作披露页](/disclosure/)。
+> **技术说明与透明披露**：本文基于 Clash Verge Rev 与 Mihomo（原 Clash.Meta）公开开源文档及标准网络协议机制编写，所有 YAML 与 JavaScript 覆写示例均遵循 Mihomo 现行配置规范，可直接作为配置模板按需调整。文中提及的机场品牌仅作为原生 Clash/Mihomo 订阅兼容场景的公开参考；其中 [光速云](/brands/guangnianti/) 为本站合作推广品牌，完整商业披露详见 [合作披露页](/disclosure/)。
 
 ## 一、为什么桌面端首选 Clash Verge Rev？先看核心架构与模式选型
 
@@ -67,7 +67,7 @@ featured: true
 
 ### 第一步：在机场后台精准复制「Clash 专用订阅」
 
-登录你购买的机场用户面板（如 [青云梯](/brands/qingyunti/)、[优途](/brands/youtu/)、[WgetCloud](/brands/wgetcloud/)、[光速云](/brands/guangsuyun/)（合作推广，见 [披露页](/disclosure/)）等支持原生 Clash 订阅的服务商），在「仪表盘 / 一键订阅」区域找到 **「复制 Clash 订阅」** 或 **「复制 Mihomo 订阅」**。
+登录你购买的机场用户面板（如 [青云梯](/brands/jilianyun/)、[优途](/brands/sujie/)、[WgetCloud](/brands/bianyuan/)、[光速云](/brands/guangnianti/)（合作推广，见 [披露页](/disclosure/)）等支持原生 Clash 订阅的服务商），在「仪表盘 / 一键订阅」区域找到 **「复制 Clash 订阅」** 或 **「复制 Mihomo 订阅」**。
 
 - **避坑提醒 1**：不要复制成「通用/V2Ray/Base64 订阅」或「Shadowrocket 订阅」。虽然部分机场后端会根据客户端的 `User-Agent` 自动识别并下发 YAML，但也有不少机场通过 URL 参数（例如 `&flag=clash` 或 `&flag=meta`）区分格式，选错参数会导致导入报错。
 - **避坑提醒 2**：不要顺手复制浏览器地址栏里的“机场官网首页链接”，那不是订阅地址。订阅链接通常包含一长串随机 `token` 字符串。

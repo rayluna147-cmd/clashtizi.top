@@ -9,7 +9,7 @@ updatedDate: "2026-12-02"
 keywords: ["新手如何选择机场", "第一次买梯子", "Clash 机场入门", "机场避坑指南"]
 directAnswer: "新手第一次购买机场服务应遵循四条底线：① 首次只买月付（¥10–¥25），绝不盲目购买大额年付；② 优先确认支持 Clash Verge Rev 或 FlClash 原生订阅导入；③ 100GB–150GB 月流量对绝大多数日常办公、AI 对话与适量视频已足够；④ 长期使用建议准备「1 个主力月付 + 1 个不限时流量包」作为防失联备用。"
 readingMinutes: 23
-relatedBrands: ["fastlink", "guangsuyun", "qingyunti", "mojie", "youtu"]
+relatedBrands: ["kuaili", "guangnianti", "jilianyun", "kexinyun", "sujie"]
 faq:
   - q: "新手第一次买机场应该选月付还是年付？"
     a: "强烈建议选月付。即使某些年付折算月均只有 8–10 元，但跨境网络代理服务受上游线路调整、入口波动与运营周期变动影响较大。首次购买选择月付可以把单次试错沉没成本严格锁定在 10–25 元以内，连续观察 1–2 个月晚高峰表现后再决定是否升级季度或年付。"
@@ -32,7 +32,7 @@ references:
 featured: true
 ---
 
-> **信息来源与透明度边界说明**：本文属于消费决策与网络基础知识指南。文中引用的价格区间均来自公开套餐定价与行业常见成本模型推导，**不包含任何虚构的测速带宽（Mbps）或虚构延迟日志**；所有涉及具体网络体验的指标均标注为「待用户在本地宽带环境下自行核验项」。此外，本文在举例说明不同价位档位时可能提及合作推广品牌 [光速云](/brands/guangsuyun/)，其商业合作关系已在 [合作与联盟披露页](/disclosure/) 中明确公示，不改变本文统一的新手选型底线。
+> **信息来源与透明度边界说明**：本文属于消费决策与网络基础知识指南。文中引用的价格区间均来自公开套餐定价与行业常见成本模型推导，**不包含任何虚构的测速带宽（Mbps）或虚构延迟日志**；所有涉及具体网络体验的指标均标注为「待用户在本地宽带环境下自行核验项」。此外，本文在举例说明不同价位档位时可能提及合作推广品牌 [光速云](/brands/guangnianti/)，其商业合作关系已在 [合作与联盟披露页](/disclosure/) 中明确公示，不改变本文统一的新手选型底线。
 
 ---
 
@@ -68,7 +68,7 @@ featured: true
 ### 3. 把「一次性不限时总流量」误当成「每月重置流量」
 这是新手下单前最容易看错的条款之一：
 - **月付重置套餐**（例如 ¥18/月、150GB）：每 30 天清零并重新发放 150GB，当月没用完不结转。适合每天稳定使用的主力场景。
-- **一次性不限时流量包**（例如 ¥14.9、130GB，如 [魔戒](/brands/mojie/) 公开的按量包形态）：没有 30 天到期清零，130GB 用完即止，可能用 2 周，也可能用 1 年。适合极轻度用户或作为主力断线时的应急备用。
+- **一次性不限时流量包**（例如 ¥14.9、130GB，如 [魔戒](/brands/kexinyun/) 公开的按量包形态）：没有 30 天到期清零，130GB 用完即止，可能用 2 周，也可能用 1 年。适合极轻度用户或作为主力断线时的应急备用。
 
 ### 4. 「全线独享 IEPL 专线，月付只要 9.9 元」
 IEPL / IPLC 跨境内网专线的上游采购单价远高于公网直连和普通 BGP 中转。在极低价位下宣称「全线独享专线」，通常存在以下文字游戏之一：要么是**极高超售率的共享专线**，要么全列表里只有 1–2 个高倍率（如 `3x`、`5x`）节点是专线，其余 90% 仍是普通直连。具体线路差异可参考 [机场线路类型详解](/guides/airport-lines/)。
@@ -157,13 +157,13 @@ IEPL / IPLC 跨境内网专线的上游采购单价远高于公网直连和普�
 
 | 用户画像 | 核心使用场景 | 建议首月流量 | 建议首月预算 | 核心关注指标 | 参考选型路径与站内入口 |
 |---|---|---|---|---|---|
-| **1. 在校学生 / 轻度查阅** | Google Scholar、GitHub、查英文文档、轻度 AI 问答 | 60GB–100GB 或不限时包 | ¥10–¥15 | 单位成本低、校园网抗干扰、不限时防浪费 | [10元内预算](/budget/under-10/)、[一次性不限时榜](/ranking/lifetime/)（如 [魔戒](/brands/mojie/)、[FastLink](/brands/fastlink/) 入门档） |
-| **2. 职场白领 / AI 高频办公** | ChatGPT、Claude、Gemini、Notion、跨国邮件与在线文档 | 100GB–150GB | ¥18–¥25 | 落地 IP 纯净度（少触发人机验证）、晚高峰低断流、Clash 原生导入 | [20元内](/budget/under-20/) / [30元内](/budget/under-30/)、[月付榜](/ranking/monthly/)（如 [青云梯](/brands/qingyunti/)、[悠兔](/brands/youtu/)、[光速云](/brands/guangsuyun/)*） |
+| **1. 在校学生 / 轻度查阅** | Google Scholar、GitHub、查英文文档、轻度 AI 问答 | 60GB–100GB 或不限时包 | ¥10–¥15 | 单位成本低、校园网抗干扰、不限时防浪费 | [10元内预算](/budget/under-10/)、[一次性不限时榜](/ranking/lifetime/)（如 [魔戒](/brands/kexinyun/)、[FastLink](/brands/kuaili/) 入门档） |
+| **2. 职场白领 / AI 高频办公** | ChatGPT、Claude、Gemini、Notion、跨国邮件与在线文档 | 100GB–150GB | ¥18–¥25 | 落地 IP 纯净度（少触发人机验证）、晚高峰低断流、Clash 原生导入 | [20元内](/budget/under-20/) / [30元内](/budget/under-30/)、[月付榜](/ranking/monthly/)（如 [青云梯](/brands/jilianyun/)、[悠兔](/brands/sujie/)、[光速云](/brands/guangnianti/)*） |
 | **3. 影音追剧党（1080P/4K）** | YouTube、Netflix、Disney+、Spotify 日均 1.5–3 小时 | 200GB–500GB | ¥20–¥40 | `1x` 低倍率大流量、晚高峰持续吞吐、流媒体解锁稳定性 | [200GB 专区](/traffic/200gb/)、[500GB 专区](/traffic/500gb/)（注意避开高倍率专线看 4K） |
-| **4. 开发者 / 远程办公** | SSH、Docker 镜像拉取、API 调试、Zoom/Teams 跨国会议 | 100GB–300GB | ¥25–¥60 | 低抖动低丢包、支持 TUN 全局代理终端、高可用专线与备用 | [50元内](/budget/under-50/)、[WgetCloud](/brands/wgetcloud/)、[Just My Socks](/brands/justmysocks/)、[SSRDOG](/brands/ssrdog/) |
+| **4. 开发者 / 远程办公** | SSH、Docker 镜像拉取、API 调试、Zoom/Teams 跨国会议 | 100GB–300GB | ¥25–¥60 | 低抖动低丢包、支持 TUN 全局代理终端、高可用专线与备用 | [50元内](/budget/under-50/)、[WgetCloud](/brands/bianyuan/)、[Just My Socks](/brands/bianyuan/)、[SSRDOG](/brands/jilianyun/) |
 | **5. 多设备个人 / 家庭共享** | 手机 + 电脑 + 平板 + 电视盒子同时在线 | 300GB–1TB | ¥30–¥60 | 不限设备数或高并发设备上限、支持路由器 OpenClash | [500GB](/traffic/500gb/) / [1TB 专区](/traffic/1tb/)，优先核对并发限制条款 |
 
-> *注：[光速云](/brands/guangsuyun/) 为本站合作推广品牌，详情见 [合作披露](/disclosure/)；榜单排序与选型方法遵循统一参数规则，详见 [编辑与评分准则](/editorial-policy/)。*
+> *注：[光速云](/brands/guangnianti/) 为本站合作推广品牌，详情见 [合作披露](/disclosure/)；榜单排序与选型方法遵循统一参数规则，详见 [编辑与评分准则](/editorial-policy/)。*
 
 ---
 

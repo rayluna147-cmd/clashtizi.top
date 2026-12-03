@@ -2,53 +2,209 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
 
-const issues = [
+const quickIssues = [
   {
-    q: '导入订阅时报错「unsupported proxy type」或解析失败',
-    a: '原因通常是客户端内核过旧（仍在使用已停更的原版 Clash 内核），不支持机场下发的 VLESS、Hysteria2 或 TUIC 协议。请升级至最新版 Clash Verge Rev 或 FlClash（内置 Mihomo 内核）。',
+    q: '故障 1：导入订阅报错「unsupported proxy type」或 YAML 解析失败',
+    a: '根因：客户端内核过旧（仍在使用已停更的原版 Clash for Windows / ClashX），认不出机场下发的 VLESS、Hysteria2 或 TUIC 节点。解决：① 彻底换装最新版 Clash Verge Rev、FlClash 或 Mihomo Party；② 在设置里确认内核为 Mihomo；③ 确认你复制的是机场后台的「Clash 订阅」而非通用 Base64 链接。',
   },
   {
-    q: '点击更新订阅一直超时（Timeout / Network Error）',
-    a: '常见原因：机场当前订阅域名在本地网络环境下被阻断，或浏览器/系统已开启无效旧代理导致无法直连更新。可尝试先关闭系统代理再更新，或前往机场防失联页获取最新订阅域名。',
+    q: '故障 2：点击更新订阅一直超时（Timeout / Network Error / TLS Error）',
+    a: '根因：本地网络阻断了旧订阅域名，或电脑上残留了失效的系统代理导致“套娃”连不上。解决：① 先在客户端关闭「系统代理」和「TUN 模式」，让更新请求走本地直连；② 在 Clash Verge Rev 里勾选订阅设置的「使用系统代理更新」仅在已有可用节点时启用；③ 去机场防失联页核对是否更换了最新订阅域名；④ 临时切手机 4G/5G 热点测一次，确认是不是宽带或校园网拦截。',
   },
   {
-    q: '节点有延迟但浏览器完全打不开网页',
-    a: '依次检查：① 是否开启了「系统代理」或「TUN 模式」；② 电脑系统时间与网络标准时间误差是否超过 60 秒（VMess/Trojan 等协议对时间同步敏感）；③ 浏览器是否装了其他代理插件抢占端口。',
+    q: '故障 3：节点测速有绿色延迟，但浏览器完全打不开海外网页',
+    a: '根因：代理内核已经连上节点，但浏览器流量压根没进 Clash。解决：① 检查客户端「系统代理」或「TUN 模式」开关到底有没有点亮；② 检查 Chrome/Edge 是否装了 SwitchyOmega、广告拦截或老旧 VPN 扩展抢占了代理控制权，先停用扩展测试；③ 打开客户端「连接（Connections）」页面，刷新网页看里面有没有新记录冒出来——一条记录都没有，就说明流量根本没经过 Clash。',
   },
   {
-    q: '订阅流量消耗异常偏快',
-    a: '检查是否误切到了「Global（全局）」模式，导致国内视频和系统更新走代理；同时核对所选节点是否带有 1.5x / 2x 高倍率。',
+    q: '故障 4：系统时间偏差超过 60 秒，导致所有节点全部超时连不上',
+    a: '根因：VMess、Trojan 以及绝大多数 TLS 加密握手对本机时间极其敏感，电脑主板电池没电或双系统（Windows + Linux）切换后，系统时间只要和标准 UTC 时间差超过 60–90 秒，服务器就会直接拒绝握手。解决：Windows 右键任务栏时钟 →「调整日期和时间」→ 打开「自动设置时间」并点击「立即同步」；macOS 在「系统设置 → 通用 → 日期与时间」开启自动设置。同步完立刻重测节点，往往瞬间恢复。',
   },
   {
-    q: '访问 ChatGPT / Claude / Gemini 提示地区不支持',
-    a: '香港节点通常无法访问主流 AI 服务。请在 Clash 策略组中将 AI 相关分组手动切换至美国、日本、新加坡或台湾等非受限地区节点。',
+    q: '故障 5：开启代理后，公司内网、校园网、局域网 NAS 或国内部分 App 断连（DNS / Fake-IP 冲突）',
+    a: '根因：Mihomo 默认启用 Fake-IP（虚拟 IP 池 198.18.0.1/16）来加速解析并防止 DNS 污染，但某些内网认证系统、银行 U 盾、游戏反作弊或局域网设备无法识别 Fake-IP 地址。解决：① 在 Clash 覆写配置里的 fake-ip-filter 列表中加入公司内网域名（如 *.corp.local）或局域网网段；② 临时排查时可将 DNS 模式从 fake-ip 切为 redir-host 测试；③ 若连路由器管理页（192.168.x.x）都打不开，检查路由规则是否漏掉了私有 IP 段（GEOIP,PRIVATE,DIRECT）。',
+  },
+  {
+    q: '故障 6：TUN 虚拟网卡开关点不亮，或开启后电脑直接断网（与杀软 / VPN 冲突）',
+    a: '根因：Windows 上开启 TUN 需要安装系统服务（Service Mode），且同一台电脑不能同时运行两张互相抢路由表的虚拟网卡。解决：① 在 Clash Verge Rev 设置里点击安装「服务模式（Service Mode）」并重启客户端；② 彻底退出公司 SSL VPN（如 EasyConnect、GlobalProtect）、游戏加速器（如网易 UU）或其他代理软件；③ 检查火绒、360 或 Windows Defender 是否拦截了 mihomo 内核创建虚拟网卡，把安装目录加入白名单。',
+  },
+  {
+    q: '故障 7：能正常刷谷歌和 YouTube，但访问 ChatGPT / Claude / Gemini 提示地区不支持或风控拦截',
+    a: '根因：几乎所有主流海外 AI 平台都封锁了香港 IP，同时会对多人共用的“脏 IP”或频繁跳区的账号触发风控。解决：① 打开 Clash 策略组，找到 AI / OpenAI / Anthropic 专属分组，手动锁定到日本、新加坡、美国或台湾节点（避开香港）；② 不要把 AI 分组设为 url-test 自动测速或 load-balance 负载均衡，避免聊到一半 IP 漂移；③ 切完节点后彻底清一次浏览器 Cookie 或开无痕窗口重新登录。',
+  },
+  {
+    q: '故障 8：订阅流量异常偷跑，没看高清视频却一夜烧掉几十 GB',
+    a: '根因：90% 是误开全局模式、后台大文件下载走代理，或挂了高倍率节点。解决：① 立刻检查代理模式是不是切到了「Global（全局）」，马上改回「Rule（规则）」；② 打开客户端「连接（Connections）」按流量倒序排列，揪出正在后台偷跑的进程（常见元凶：Windows 自动更新、Steam/Epic 游戏更新、百度网盘/迅雷、iCloud 照片同步）；③ 核对当前选中节点是否带 1.5x / 2x / 3x 高倍率；④ 若排查无异常仍持续掉流量，立刻去机场面板点「重置订阅链接」防盗刷。',
+  },
+  {
+    q: '故障 9：浏览器翻墙完全正常，但终端（Git / npm / pip / Docker / Cursor）全部连接超时',
+    a: '根因：命令行工具和部分桌面端开发软件默认不读取 Windows/macOS 的「系统代理」，它们会直接往外发直连请求。解决：两条路任选其一——① 最省事：在 Clash Verge Rev 里开启「TUN 模式」，接管全机流量，终端立刻通畅；② 不想开 TUN：在终端里手动声明环境变量指向 Clash 混合端口（例如 export https_proxy=http://127.0.0.1:7897），或在 Clash Verge Rev 界面直接点「复制环境变量」粘贴进终端执行。',
+  },
+  {
+    q: '故障 10：白天飞快，一到晚上 8 点就卡成 PPT 或节点大面积变红',
+    a: '根因：晚高峰（20:00–23:00）是国内宽带国际出口与机场中转入口最拥堵的时段，也可能是部分直连节点遭遇间歇性丢包。解决：① 先手动把自动测速切为手动选择，在港、日、新、台、美之间轮换 3–4 个不同地区节点，看是单条线路炸了还是全军覆没；② 用手机 5G 热点连接同一节点对比，如果 5G 流畅、家宽卡顿，说明是当地宽带运营商晚高峰跨网 QoS 限速；③ 如果全网晚高峰都卡，说明当前机场线路负载偏高，建议通过月付对比换一家更匹配你当地运营商的线路，或配一家 15 元轻量机场做备用切换。',
   },
 ];
+
+const envSnippet = `# macOS / Linux / Git Bash 临时让当前终端走 Clash 代理（默认端口 7897）
+export http_proxy=http://127.0.0.1:7897
+export https_proxy=http://127.0.0.1:7897
+export all_proxy=socks5://127.0.0.1:7897
+
+# Windows PowerShell 临时设置
+$env:HTTP_PROXY="http://127.0.0.1:7897"
+$env:HTTPS_PROXY="http://127.0.0.1:7897"`;
 ---
 
 <BaseLayout
-  title="Clash 订阅为什么无法使用？常见导入与连网故障排查清单"
-  description="针对 Clash Verge Rev 与 FlClash 订阅导入报错、更新超时、有延迟无网速及 AI 地区拦截提供逐项排查方案。"
+  title="Clash 订阅无法使用怎么办？10 大高频故障逐项排查手册"
+  description="针对 Clash Verge Rev、FlClash 与 Mihomo 内核使用中常见的 10 类真实故障——导入报错、订阅超时、有延迟无网速、时间偏差、Fake-IP 冲突、TUN 冲突、AI 地区拦截与流量偷跑，提供一步步可落地的排查指南。"
   canonicalPath="/clash/troubleshooting/"
 >
   <section class="page-masthead">
     <div class="container">
       <Breadcrumbs items={[{ label: 'Clash 专区', href: '/clash/' }, { label: '订阅故障排查' }]} />
       <div class="kicker">故障排查</div>
-      <h1>Clash 订阅无法使用？5 大高频故障逐项排查</h1>
-      <p class="lead">按从易到难顺序核对内核版本、系统时间、代理开关与分流模式，90% 的连接问题可在 3 分钟内定位。</p>
+      <h1>Clash 订阅无法使用？10 大高频故障逐项排查手册</h1>
+      <p class="lead">连不上网别急着卸载重装，更别急着骂机场跑路。按「导入 → 更新 → 接管流量 → 分流与速度」的顺序走一遍，90% 的问题 3 分钟就能自己定位出来。</p>
     </div>
   </section>
 
   <section class="section">
-    <div class="container container--narrow">
-      <div class="faq-list">
-        {issues.map((item) => (
+    <div class="container container--narrow prose">
+      <div class="direct-answer">
+        <div class="direct-answer__label">排障黄金顺序</div>
+        <p>遇到连不上网，永远按这四步从易到难查：<strong>① 看内核版本</strong>（是不是用了已停更的老版 Clash）；<strong>② 看系统时间</strong>（误差不能超 60 秒）；<strong>③ 看代理开关与模式</strong>（系统代理/TUN 开没开、是不是误切了 Direct 直连）；<strong>④ 看连接日志</strong>（打开客户端 Connections 页面，确认请求到底走没走代理、走了哪个节点）。</p>
+      </div>
+
+      <h2>一、30 秒症状速查表：先对号入座</h2>
+      <p>不用把整篇文章从头读到尾，直接看你眼下卡在哪一关，对应跳到下面的具体排查步骤：</p>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>你遇到的现象</th>
+              <th>最高频元凶</th>
+              <th>对应排查项</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>粘贴链接直接报红字 / <code>unsupported proxy type</code></td>
+              <td>客户端内核太老，不认 VLESS / Hysteria2</td>
+              <td>故障 1</td>
+            </tr>
+            <tr>
+              <td>转圈半天提示 Timeout / 拉取失败</td>
+              <td>系统残留死代理，或机场更换了订阅域名</td>
+              <td>故障 2</td>
+            </tr>
+            <tr>
+              <td>测速有延迟数字，但网页打不开</td>
+              <td>没开系统代理，或浏览器扩展抢了端口</td>
+              <td>故障 3、故障 4</td>
+            </tr>
+            <tr>
+              <td>一开代理，公司内网 / 路由器 / NAS 就进不去</td>
+              <td>Fake-IP 或路由规则把内网域名吞了</td>
+              <td>故障 5</td>
+            </tr>
+            <tr>
+              <td>TUN 点不开，或一开就全家断网</td>
+              <td>未装服务模式，或和公司 VPN / 加速器冲突</td>
+              <td>故障 6</td>
+            </tr>
+            <tr>
+              <td>谷歌能上，但 ChatGPT / Claude 报错</td>
+              <td>走了香港节点，或自动测速导致 IP 乱跳</td>
+              <td>故障 7</td>
+            </tr>
+            <tr>
+              <td>没看视频却掉了一大截流量</td>
+              <td>误开 Global 全局、后台更新或选了高倍率节点</td>
+              <td>故障 8</td>
+            </tr>
+            <tr>
+              <td>网页能翻，但 Git / npm / pip / Cursor 报错</td>
+              <td>终端不吃系统代理，需要开 TUN 或配环境变量</td>
+              <td>故障 9</td>
+            </tr>
+            <tr>
+              <td>白天很快，晚上 8 点后卡顿丢包</td>
+              <td>本地宽带晚高峰跨网限速，或单节点拥堵</td>
+              <td>故障 10</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>二、10 大高频故障逐项修复指南</h2>
+      <p>下面每一项都按「根因 → 分步动作」整理好了，你可以直接照着点：</p>
+
+      <div class="faq-list" style="margin:1.5rem 0 2rem;">
+        {quickIssues.map((item) => (
           <details class="faq-item" open>
             <summary>{item.q}</summary>
             <div class="faq-item__body">{item.a}</div>
           </details>
         ))}
+      </div>
+
+      <h2>三、四大系统的隐藏暗坑：Windows / macOS / Android / iOS 各自最常踩的雷</h2>
+      <p>除了上面 10 个通用故障，不同操作系统在网络权限和后台机制上各有各的脾气。很多时候你觉得「Clash 坏了」，其实只是系统本身在背后使绊子：</p>
+
+      <h3>1. Windows：异常关机后「不开代理整个电脑都断网」</h3>
+      <p>这是 Windows 用户最高频的惊魂时刻：电脑蓝屏、强行断电，或者在任务管理器里直接强杀了 Clash Verge Rev，结果重启后发现微信、浏览器连百度都打不开了。原因很简单——Clash 正常退出时会自动帮你把 Windows 的系统代理关掉，但被强杀时来不及清理，系统设置里还死死指着 <code>127.0.0.1:7897</code> 这个已经没人监听的空端口。</p>
+      <p><strong>一秒修复：</strong>打开 Windows「设置 → 网络和 Internet → 代理」，把手动设置代理里的「使用代理服务器」开关手动拨到<strong>关</strong>，网页立刻恢复直连。</p>
+
+      <h3>2. macOS：系统大版本更新后权限失效 &amp; iCloud 专用代理冲突</h3>
+      <p>Mac 用户在升级完 macOS 大版本后，偶尔会发现 TUN 模式突然开不起来，或者需要反复输开机密码。这是因为系统更新重置了网络扩展或 Helper 工具权限，在客户端设置里重新卸载并安装一次 Service Mode 即可。另外，如果你开了苹果的 <strong>iCloud 专用代理（Private Relay）</strong>，Safari 浏览器流量会被苹果强行接管，导致 Clash 的分流规则在 Safari 上失效甚至打不开网页，建议在「系统设置 → Apple 账户 → iCloud」里关闭专用代理。</p>
+
+      <h3>3. Android：锁屏 5 分钟就断连，其实是国产系统在杀后台</h3>
+      <p>安卓手机（尤其是小米 HyperOS/MIUI、vivo OriginOS、OPPO ColorOS、华为鸿蒙）为了省电，对后台常驻的代理 App 极其不友好。你刚切去刷会儿微信或者锁屏五分钟，系统就把 FlClash 或 CMFA 的后台进程冻住了，再打开外网软件就一直转圈。</p>
+      <p><strong>防杀后台三件套：</strong>① 在多任务卡片界面把 FlClash/CMFA 向下拉或点右上角<strong>加锁</strong>；② 进入手机「设置 → 应用管理 → 耗电管理」，把它的电池策略设为<strong>无限制（允许后台高耗电）</strong>，同时打开<strong>允许自启动</strong>；③ 在手机系统设置里允许它显示常驻通知栏图标（Android 系统不会轻易杀带前台常驻通知的进程）。</p>
+
+      <h3>4. iOS：Wi-Fi 与 5G 切换时假死</h3>
+      <p>iPhone 从家里 Wi-Fi 走出门切到 5G 时，Stash 或 Shadowrocket 偶尔会出现「状态栏明明挂着 VPN 图标，但所有页面都加载不出来」的假死状态。最快的办法不是重启手机，而是下拉控制中心开关一次飞行模式（3 秒），或者进 App 里关掉代理开关再重新打开。如果是 Stash 用户，建议在设置里关闭不稳定的实验性按需连接规则，能明显减少切网断流。</p>
+
+      <h2>四、进阶排障：怎么 30 秒判断是不是 DNS 污染或 Fake-IP 的锅？</h2>
+      <p>有时候你明明能 ping 通节点，却发现某些特定网站死活打不开、或者打开一个国内常用网站慢得像蜗牛，这十有八九是 DNS 解析出了岔子。不用装专业抓包工具，打开终端敲一条命令就能看个大概：</p>
+      <ul>
+        <li>在命令行输入 <code>nslookup www.google.com</code> 或 <code>nslookup 你的内网域名</code>。</li>
+        <li>如果返回的是 <code>198.18.x.x</code>，说明 Mihomo 的 <strong>Fake-IP</strong> 正在接管解析——对海外网站这是完全正常的加速机制；但如果你的<strong>公司内网域名或本地 NAS</strong> 也返回了 <code>198.18.x.x</code> 且打不开，那就说明它被 Fake-IP 误伤了，必须把它加进 <code>fake-ip-filter</code> 白名单（参考上面故障 5）。</li>
+        <li>如果你刚切完代理或改完 DNS，老页面还是打不开，记得在 Windows 终端敲一句 <code>ipconfig /flushdns</code>（macOS 敲 <code>sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder</code>）清掉系统陈旧的 DNS 缓存，再刷新浏览器。</li>
+      </ul>
+
+      <h2>五、开发者高频补丁：终端代理环境变量一键参考</h2>
+      <p>如果你正遇到上面的「故障 9」（浏览器一切正常，但命令行拉代码、装包一直超时），又因为公司软件限制不方便全局开启 TUN 模式，直接在当前终端窗口里执行下面这几行命令，就能让这个窗口里的 <code>git</code>、<code>curl</code>、<code>pip</code>、<code>npm</code> 立刻走 Clash 代理（注意把端口号 <code>7897</code> 核对成你客户端设置里的实际混合端口）：</p>
+
+      <pre><code set:text={envSnippet} /></pre>
+
+      <p>如果执行完之后想验证终端到底走通没有，顺手敲一句 <code>curl -I https://www.google.com</code>，只要返回 <code>HTTP/2 200</code>，就说明命令行代理已经打通了。</p>
+
+      <h2>六、怎么用「连接日志」一分钟抓出偷跑流量或分流错误？</h2>
+      <p>很多新手从来不点 Clash 客户端左侧的<strong>「连接（Connections）」</strong>面板，其实它是整个软件里最好用的听诊器。只要你怀疑「流量莫名其妙掉得快」或者「某个国内网站怎么变慢了」，按下面三步操作就能抓现行：</p>
+      <ol>
+        <li><strong>确认代理模式是 <code>Rule</code>（规则模式）：</strong>如果顶部不小心切到了 <code>Global</code>（全局），B 站、微信文件传输、系统更新全会绕道海外服务器，既慢又烧流量；如果切到了 <code>Direct</code>（直连），那整个代理就相当于关机了。</li>
+        <li><strong>打开「连接」面板，按「下载流量」从大到小排序：</strong>一眼就能看到排在最上面的那条连接是什么域名、哪个本地进程发起的、命中了哪条规则、最终走的是 <code>DIRECT</code> 还是某个海外节点。</li>
+        <li><strong>对症处理：</strong>如果你看到 <code>baidu.com</code>、<code>bilibili.com</code> 或 <code>steamcontent.com</code> 后面跟着一个香港/日本节点，说明机场默认规则漏了这条直连规则，或者你开了全局；如果你看到某个你不认识的大流量下载进程，直接去任务管理器把它关掉。</li>
+      </ol>
+      <p>对于买 50GB–60GB 轻量档的用户（例如 <a href="/brands/kuaili/">快狸</a>、<a href="/brands/sujie/">速界</a> 或 <a href="/brands/kexinyun/">可信云</a>），新导入订阅的头一天花一分钟看一眼「连接」日志，基本就能杜绝月底流量莫名见底的惨剧。如果不确定自己的使用习惯每月到底该买多少 GB，可以用 <a href="/tools/traffic-calculator/">月度流量估算工具</a> 先算一下。</p>
+
+      <h2>七、还是修不好？发工单前请先备好这 4 项信息</h2>
+      <p>如果把上面 10 项排查都走了一遍，依然连不上，那大概率确实是机场节点维护、入口 IP 变动或你账号本身的状态异常（例如套餐到期、流量耗尽、触发设备数限制）。这时候去机场后台发工单，别只写一句「连不上，怎么回事」，把下面四条信息一次贴全，客服通常几分钟就能给你定位：</p>
+      <ul>
+        <li><strong>客户端名称与版本：</strong>例如「Windows 11 + Clash Verge Rev v2.x（Mihomo 内核）」。</li>
+        <li><strong>本地网络环境：</strong>例如「广东电信家庭宽带」或「移动 5G 热点」，注明是否处于校园网/公司内网。</li>
+        <li><strong>具体现象与报错截图：</strong>是更新订阅超时，还是所有节点测速全红，还是只有某几个地区连不上（<strong>截图务必打码订阅链接里的 token！</strong>）。</li>
+        <li><strong>你已经做过的排查：</strong>例如「已同步系统时间、已关闭系统代理重拉订阅、手机 5G 热点下同样复现」。</li>
+      </ul>
+      <p>最后留一条实用的容灾经验：如果你的工作高度依赖稳定外网（远程开发、跨境业务、高频用 AI 写代码），<strong>永远不要把全部鸡蛋放在一家机场里</strong>。平时主用一家 18 元百 G 档（比如 <a href="/brands/guangnianti/">光年梯</a> 或 <a href="/brands/jilianyun/">极连云</a>），兜里再备一家 15 元轻量月付，哪怕某天主力临时维护或本地宽带抽风，客户端里点一下就能无缝切过去，完全不耽误正事。</p>
+
+      <div class="cluster" style="margin-top:2rem;">
+        <a href="/clash/clients/" class="btn btn--primary">升级到最新版 Clash 客户端</a>
+        <a href="/clash/subscription/" class="btn btn--secondary">复习 Clash 订阅与分流原理</a>
+        <a href="/clash/compatibility/" class="btn btn--ghost">核对机场原生兼容矩阵</a>
       </div>
     </div>
   </section>

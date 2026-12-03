@@ -4,17 +4,118 @@ import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
 import PlanTable from '../../components/pricing/PlanTable.astro';
 import { getAllEnrichedPlans } from '../../utils/pricing';
 
+interface BudgetFaq {
+  q: string;
+  a: string;
+}
+
+interface BudgetTierProps {
+  maxPrice: number;
+  label: string;
+  title: string;
+  description: string;
+  directAnswer: string;
+  fallbackNotice?: string;
+  whatYouGet: {
+    heading: string;
+    intro: string;
+    points: string[];
+  };
+  buyingTips: {
+    heading: string;
+    tips: { title: string; body: string }[];
+  };
+  pitfalls: {
+    heading: string;
+    items: string[];
+  };
+  personaFit: {
+    suitable: string[];
+    notSuitable: string[];
+  };
+  faq: BudgetFaq[];
+}
+
 export function getStaticPaths() {
-  return [
+  const tiers: { params: { tier: string }; props: BudgetTierProps }[] = [
     {
       params: { tier: 'under-10' },
       props: {
         maxPrice: 10,
         label: '10 元以内机场',
-        title: '10 元以内机场推荐 — 折算月均低于 10 元的入门套餐对比',
-        description: '筛选月付或年付折算月均在 10 元以内的机场参考套餐，帮助学生与轻度用户控制预算并规避低价陷阱。',
+        title: '10 元以内机场推荐 — 折前 ¥15 入门档叠码实付与避坑指南',
+        description:
+          '客观拆解 10 元以内预算的真实市场行情：说明本站 6 家实录品牌的折前起步价与优惠码实付门槛，帮学生与轻度用户避开低价超售陷阱。',
         directAnswer:
-          '在 ¥10/月 以内，通常只有两种合理选择：① 60GB 左右的小流量月付体验档；② 折算月均 ¥8 左右的轻量年付小包。请勿轻信「10 元无限流量专线」类夸大宣传。',
+          '先把底牌摊开：在当前本站核验的 6 家在营品牌里，折前标价最低从 ¥15/月 起步（快狸 50GB、速界 50GB、可信云 60GB），没有折前 ¥10 以内的常规月付。但结账时使用专属优惠码（如 kl888、sujie888、kxy80）后，实付会更贴近 10–12 元区间。如果你执意在网上找“3 元/5 元无限流量”，大概率会踩进晚高峰断流或短期跑路的坑。',
+        fallbackNotice:
+          '说明：本站 6 家实录套餐的折前月价均从 ¥15 起步，因此严格按“折前 ≤ ¥10”筛选暂无直接命中项。下表列出最贴近 10 元预算的 3 款 ¥15 档入门月付（按综合排名展示），结账叠加优惠码后实付更低，供轻度用户做低成本试错参考。',
+        whatYouGet: {
+          heading: '10 元上下预算，现实中能买到什么？',
+          intro:
+            '很多人刚接触代理服务时，会拿国内视频会员的心理预期去套机场定价，觉得“十块钱以内应该就能随便用”。但跨境带宽本身存在刚性成本——无论是 BGP 中转入口还是海外落地机房，流量和端口都要按月向机房结账。把成本拆开看，10 元上下档位在现实里通常对应三种形态：',
+          points: [
+            '叠码后的 15 元轻量月付：例如快狸（¥15/50GB，优惠码 kl888）、速界（¥15/50GB，优惠码 sujie888）和可信云（¥15/60GB，优惠码 kxy80）。折前 15 元、叠码后实付进一步下探，月流量 50GB–60GB，刚好满足查资料、刷网页和日常 AI 对话。',
+            '折算月均更低的周期套餐：部分品牌在官网后台会提供季付或年付折扣，折算到单月可能落到 10 元左右。但新手第一次接触任何一家机场，都不建议为了省几块钱直接交一年钱，先月付跑满 30 天看本地晚高峰表现更稳妥。',
+            '极低价“一元/五元机场”的真实代价：市面上确实存在几块钱给几百 G 的低价站，常见做法是用公网直连廉价机房或超高倍率超售。白天测速看着能跑，一到晚上 8 点到 11 点丢包卡顿、节点大面积超时，省下的几块钱全花在反复切换节点和重连上了。',
+          ],
+        },
+        buyingTips: {
+          heading: '预算卡在 10–15 元时的 3 条实操算账建议',
+          tips: [
+            {
+              title: '先算“用不用得完”，再算“每 100GB 单价”',
+              body: '如果一个月只查论文、看文档、用 ChatGPT/Claude 写代码，实际代理流量往往只有 15GB–35GB。此时选 ¥15 档的快狸、速界或可信云，虽然按每 100GB 折算单价（¥25–¥30）不如 ¥18 档划算，但绝对月支出更低，没有为用不完的流量多付钱。',
+            },
+            {
+              title: '只差 3 块钱的“跨档临界点”要心里有数',
+              body: '如果你偶尔也会刷 YouTube 1080P 视频，50GB–60GB 很容易在月底第 25 天见底。本站排名前两位的光年梯（折前 ¥18/120GB，码 GNT80）和极连云（折前 ¥18/100GB，码 JLY888）只比 15 元档贵 3 块钱，流量却直接翻倍。对看视频的用户来说，多掏一杯豆浆钱省去月底断粮的麻烦通常更值。',
+            },
+            {
+              title: '开启 Clash 规则模式（Rule），把 50GB 用出 100GB 的效果',
+              body: '小流量套餐最怕开着全局模式（Global）刷 B 站、下网盘或更新系统，一天就能烧掉十几 GB。买完订阅导入 Clash Verge Rev 或 Mihomo 后，第一时间切到 Rule 模式，让国内直连、海外走代理，50GB–60GB 对轻度办公来说其实非常耐用。',
+            },
+          ],
+        },
+        pitfalls: {
+          heading: '10 元以内档位最容易踩的 4 个坑',
+          items: [
+            '轻信“9.9 元无限流量专线”：正规中转和专线成本摆在那里，打着“个位数无限流量”旗号的宣传，几乎必然伴随严重限速、节点频繁失联或高倍率扣费。',
+            '没试月付直接冲低价年付：为了把月均压到 10 元以下，第一次下单就买年付。一旦两周后所在地区的移动/联通/电信晚高峰绕路，剩下十一个月的钱基本打水漂。',
+            '忽略节点倍率：部分机场把便宜套餐的热门地区节点标成 1.5x 或 2x 倍率，50GB 实际只能当 25GB–33GB 用。下单后务必在 Clash 节点名称里看清倍率标识。',
+            '忘记在结算页填优惠码：快狸（kl888）、速界（sujie888）、可信云（kxy80）都提供专属优惠码，下单时直接点支付会白白多付原价。',
+          ],
+        },
+        personaFit: {
+          suitable: [
+            '在校学生、文字工作者、纯网页检索与 AI 对话为主的轻度用户',
+            '每月实际代理流量稳定在 45GB 以内、极少看高清流媒体的人',
+            '主力线路之外，想花最少钱备一条低价月付“防失联备胎”的用户',
+          ],
+          notSuitable: [
+            '每天看 1 小时以上 YouTube 1080P/4K 视频或 Netflix 追剧的用户',
+            '电脑、手机、平板、路由器全家多台设备同时挂机的场景',
+            '需要频繁拉取海外 Docker 镜像、大体积 Git 仓库或云盘同步的开发者',
+          ],
+        },
+        faq: [
+          {
+            q: '为什么 10 元以内专题里展示的是折前 ¥15 的套餐？',
+            a: '因为本站坚持只收录核验过的实录标价，不把来路不明的“3 元超售站”塞进榜单凑数。目前 6 家实录品牌的最低折前月付都是 ¥15（快狸、速界、可信云），叠加各自优惠码后实付会更接近 10 元预算，因此把这 3 款作为最贴近的入门参考列出。',
+          },
+          {
+            q: '快狸 50GB、速界 50GB 和可信云 60GB 都是 15 元，怎么挑？',
+            a: '三者折前同为 ¥15/月。快狸（综合第 3，码 kl888）和速界（综合第 4，码 sujie888）给 50GB，可信云（综合第 6，码 kxy80）多给 10GB 到 60GB。由于不同城市运营商对各家入口的晚高峰表现存在差异，建议优先按综合顺位试一家月付，若本地体验不满意下月再换另一家。',
+          },
+          {
+            q: '如果预算真的能多加 3 块钱到 18 元，有必要升级吗？',
+            a: '只要你平时会看 YouTube 或担心 50GB 月底不够用，非常值得。折前 ¥18 的光年梯给 120GB（码 GNT80）、极连云给 100GB（码 JLY888），只贵 3 元流量翻倍，叠码后的实际差价更小。',
+          },
+          {
+            q: '新手怎么提前知道自己一个月到底要多少 GB？',
+            a: '可以直接用本站的流量估算计算器，把每天看视频时长、AI 使用频率和网页浏览时间拉一下滑块，30 秒就能算出大致月耗，避免盲目买小了断粮或买大了浪费。',
+          },
+        ],
       },
     },
     {
@@ -22,10 +123,75 @@ export function getStaticPaths() {
       props: {
         maxPrice: 20,
         label: '20 元以内机场',
-        title: '20 元以内机场推荐 — 高性价比月付与不限时套餐汇总',
-        description: '整理 20 元以内最具代表性的月付、年付及一次性不限时机场套餐，对比每 100GB 单位流量成本。',
+        title: '20 元以内机场推荐 — 18 元百 G 主力与 15 元入门档实录对比',
+        description:
+          '对比本站 5 款折前 20 元以内实录月付套餐，重点拆解光年梯 120GB、极连云 100GB 与 3 款 15 元轻量档的单位流量成本与适用人群。',
         directAnswer:
-          '¥15–¥20/月 是绝大多数个人用户的甜点区间，已能买到 100GB–200GB 的中转或入门专线月付，也能买到 130GB 不限时备用流量包。',
+          '¥15–¥20/月 是绝大多数个人用户的核心甜点区。本站 6 家实录品牌里有 5 家落在这个区间：追求单 GB 性价比与主力够用度，直接看折前 ¥18 档的光年梯（120GB，每 100GB 折前 ¥15，码 GNT80）和极连云（100GB，每 100GB 折前 ¥18，码 JLY888）；纯轻度文字办公想压低绝对月费，则看 ¥15 档的快狸、速界或可信云。',
+        whatYouGet: {
+          heading: '20 元以内，为什么是个人主力最划算的黄金档？',
+          intro:
+            '把本站 6 款实录套餐的价格和流量摊在桌面上对比，会发现一个非常清晰的分水岭：¥15 档买到的是“50GB–60GB 够用入门”，而只要多加 3 块钱来到 ¥18 档，流量直接跳到 100GB–120GB，每 100GB 单位成本从 ¥25–¥30 腰斩到 ¥15–¥18。这就是为什么 20 元以内成了单人主力最集中的决策区间：',
+          points: [
+            '主力首选梯队（折前 ¥18/月）：光年梯给到 120GB（综合第 1，每 100GB 折前 ¥15.00，优惠码 GNT80），极连云给到 100GB（综合第 2，每 100GB 折前 ¥18.00，优惠码 JLY888）。两家都原生支持 Clash Verge Rev / Mihomo / FlClash，叠码后实付门槛进一步降低。',
+            '轻度省钱梯队（折前 ¥15/月）：快狸（50GB，码 kl888）、速界（50GB，码 sujie888）、可信云（60GB，码 kxy80）。适合每月流量不超过 50GB 的轻度用户，或者拿来给 18 元主力配一条低价备用线。',
+            '为什么不急着上 25 元档？边缘节点虽然也是 100GB，但折前标价 ¥25/月，比极连云贵 7 元、比光年梯贵 7 元还少 20GB。除非你明确想多试一条 IEPL 专线做横向对比，否则 20 元以内已经覆盖了主力刚需。',
+          ],
+        },
+        buyingTips: {
+          heading: '20 元以内选型：3 个马上能用上的判断标准',
+          tips: [
+            {
+              title: '光年梯 vs 极连云：同为 18 元，差在哪 20GB 上？',
+              body: '折前都是 ¥18/月，光年梯 120GB 折算每 100GB 仅 ¥15.00，比极连云多出 20GB 余量——大约相当于多出 8–10 小时 1080P 视频的缓冲空间。因此首次试水优先看光年梯；如果本地运营商某晚高峰波动，或者想配双主力轮换，极连云是最顺手的同价位平行替代。',
+            },
+            {
+              title: '月付先跑满 1 个周期，重点盯 20:00–23:30 晚高峰',
+              body: '白天中午测速几乎所有中转机场都很快，真正拉开体验差距的是晚上 8 点半到 11 点半的跨网拥塞时段。买 1 个月后，重点测试你常用的 AI 网页响应、YouTube 1080P 起播速度和 SSH/Git 断流情况，满意再续费。',
+            },
+            {
+              title: '算账别忘了结账输优惠码',
+              body: '本站展示的表格一律按折前标价排布，目的是保证横向比较口径统一、不玩文字游戏。实际下单时记得填对应优惠码（光年梯 GNT80、极连云 JLY888、快狸 kl888、速界 sujie888、可信云 kxy80），实付会比表内标价更低。',
+            },
+          ],
+        },
+        pitfalls: {
+          heading: '20 元以内最常见的 3 个决策误区',
+          items: [
+            '只看“月价最低”忽略“补买成本”：本来每月用 80GB，图便宜买了 15 元 50GB 档，结果第 20 天流量耗尽，不得不提前重置或再买一家，反而花到 30 元。',
+            '把所有流量都留给 1x 以外的高倍率节点：选节点时随手点了个 2x 或 3x 倍率的冷门专线节点看视频，120GB 实际只够看四五十 GB 的内容，月底还以为被偷跑流量。',
+            '迷信“全网统一测速图”：电信、联通、移动三大运营商以及南北方省份的出口路由差异很大，别人跑满带宽的节点在你家宽带上可能绕路，必须以自己月付实测为准。',
+          ],
+        },
+        personaFit: {
+          suitable: [
+            '每天使用 ChatGPT / Claude / Gemini、GitHub、Google 检索的职场人与开发者',
+            '平时会刷 YouTube 1080P、听海外播客或看轻量流媒体的个人主力用户',
+            '追求高性价比、希望把单月代理支出稳稳控制在 20 元以内的理性消费者',
+          ],
+          notSuitable: [
+            '每天连续看 2–3 小时 4K HDR 流媒体的重度影音玩家（建议看 200GB 以上专题）',
+            '家庭路由器挂代理供 4–5 台电视、平板、电脑同时高负载使用的场景',
+          ],
+        },
+        faq: [
+          {
+            q: '20 元以内最推荐哪一款作为第一个主力？',
+            a: '从公开标价与流量配比看，光年梯（综合第 1，折前 ¥18/月 含 120GB，码 GNT80）单位流量成本最低、余量最宽裕，最适合做第一顺位月付测试；极连云（综合第 2，折前 ¥18/月 含 100GB，码 JLY888）紧随其后。',
+          },
+          {
+            q: '100GB 到 120GB 一个月到底够不够用？',
+            a: '以 1x 常规节点估算，纯网页、社交和 AI 对话一个月一般只消耗 10GB–25GB，剩下的 80GB–100GB 还能看约 35–50 小时 1080P 视频。只要不开全局模式误跑国内视频和网盘，绝大多数单人用户月底都有结余。',
+          },
+          {
+            q: '20 元以内的 5 家都支持 Clash Verge Rev 吗？',
+            a: '是的，本站核验的 6 家品牌均支持 Clash / Mihomo 标准订阅，可直接导入 Clash Verge Rev、FlClash 和 Mihomo 内核客户端。导入遇到报错可查看本站 Clash 故障排查指南。',
+          },
+          {
+            q: '如果我每月流量刚好在 55GB 左右，选可信云 60GB 还是光年梯 120GB？',
+            a: '建议直接上折前 ¥18 的光年梯 120GB。55GB 离 60GB 上限只剩 5GB 缓冲，稍微多看两集高清视频或同步一次资料就会超标；多花 3 元换来双倍冗余，用起来从容很多。',
+          },
+        ],
       },
     },
     {
@@ -33,10 +199,74 @@ export function getStaticPaths() {
       props: {
         maxPrice: 30,
         label: '30 元以内机场',
-        title: '30 元以内机场推荐 — 主流中端专线与多设备主力对比',
-        description: '对比月均 30 元以内的主流机场套餐，覆盖 150GB–200GB 流量、IPLC/IEPL 专线及多设备在线方案。',
+        title: '30 元以内机场推荐 — 全 6 家实录月付横向对比与 25 元档评估',
+        description:
+          '完整对比折前 30 元以内的全部 6 款实录月付套餐，分析边缘节点 ¥25/100GB 与光年梯、极连云 ¥18 档的差价逻辑，帮主力用户选对方案。',
         directAnswer:
-          '预算放宽到 ¥25–¥30/月 后，可选择的品牌显著增多，包括多设备友好的光速云月付、青云梯 VIP1、悠兔标准月付及 SSRDOG 轻量档，适合日常办公、AI 对话与流媒体主力使用。',
+          '预算放宽到 ¥30/月 后，本站收录的全部 6 家实录套餐都在可选范围内。这个档位最核心的判断是：多出来的 ¥7–¥10 预算，究竟该花在单买一款 ¥25 档（如边缘节点 100GB，码 xk808），还是留着给 ¥18 主力（光年梯/极连云）叠加更灵活的备用策略？下文把两笔账直接算清楚。',
+        whatYouGet: {
+          heading: '30 元以内覆盖全部 6 家，不同价位差在哪？',
+          intro:
+            '当你的月预算上限来到 30 元时，选择权已经很充分。把 6 款实录月付放在同一张表里看，其实是三个清晰的价格台阶：',
+          points: [
+            '¥15 入门台阶（50GB–60GB）：快狸、速界、可信云。负责把单月绝对支出压到最低，适合轻度使用或拿来做备用。',
+            '¥18 性价比主力台阶（100GB–120GB）：光年梯（120GB，码 GNT80）与极连云（100GB，码 JLY888）。每 100GB 折前仅 ¥15–¥18，是全表性价比最高的中坚层。',
+            '¥25 中端专线台阶（100GB）：边缘节点（折前 ¥25/月 含 100GB，码 xk808，线路标注为 IEPL 专线）。折前比 18 元百 G 档贵 7 元，叠码后实付差距会缩小，适合对 IEPL 专线有明确偏好或想横向多测一家百 G 服务的用户。',
+          ],
+        },
+        buyingTips: {
+          heading: '手握 30 元月预算，怎么花比“盲买最贵”更聪明？',
+          tips: [
+            {
+              title: '先测 ¥18 档，真有晚高峰痛点再试 ¥25 档',
+              body: '很多人默认“越贵一定越稳”，但代理体验高度依赖你本地宽带运营商（电信/联通/移动）与入口机房的互联质量。先花折前 ¥18 试一个月光年梯或极连云，如果晚高峰已经丝滑无感，没必要平白多掏 7 元；若你所在地区对混合中转敏感，再用优惠码 xk808 试边缘节点的 IEPL 专线做对照。',
+            },
+            {
+              title: '把 30 元拆成“叠码后的双梯雏形”思路',
+              body: '如果工作高度依赖海外网络（例如远程办公、频繁开海外会议、全天挂着 AI 编程工具），单靠任何一家机场都有临时维护或波动的概率。用光年梯（折前 ¥18，码 GNT80）配一条 ¥15 档的快狸或可信云，叠码后实付往往就在 26–30 元上下，却换来了“一家波动秒切另一家”的容灾能力。',
+            },
+            {
+              title: '关注节点地区覆盖与流媒体/AI 分流规则',
+              body: '30 元以内用户通常已经开始稳定使用 Claude、ChatGPT、Gemini 或 Netflix/YouTube。除了看价格，更建议在 Clash 里配置好按域名分流（例如 AI 走日本/新加坡/美国固定干净节点，视频走香港/台湾低延迟节点），体验提升远大于单纯换贵套餐。',
+            },
+          ],
+        },
+        pitfalls: {
+          heading: '30 元以内选型要避开的 3 个坑',
+          items: [
+            '把“标价 ¥25”等同于“流量更多”：边缘节点 ¥25 档给的是 100GB，流量上并不比 ¥18 的极连云多，还比光年梯少 20GB。它的溢价点在于线路定位差异，而非流量规模。',
+            '忽略多设备并发限制：如果你打算在电脑、手机、平板上同时挂着代理，下单前务必在官网套餐页核对“同时在线设备数/IP 限制”，避免触发风控被临时封禁订阅。',
+            '被“不限量/不限速”宣传带偏：所有机场的服务器带宽都是共享池，30 元以内买的是合理的晚高峰可用性与清晰的流量配额，而不是独享千兆物理专线。',
+          ],
+        },
+        personaFit: {
+          suitable: [
+            '全天候依赖海外文档、AI 编程助手与常规流媒体的个人主力用户',
+            '想在混合中转（光年梯/极连云）与 IEPL 专线（边缘节点）之间做实测对比的人',
+            '希望把预算控制在 30 元内，同时兼顾“够用流量”和“可选备用方案”的理性用户',
+          ],
+          notSuitable: [
+            '单月流量稳定超过 200GB 的重度 4K 影音或大文件跨境同步用户（建议查看 50 元以内或 200GB/500GB 专题）',
+          ],
+        },
+        faq: [
+          {
+            q: '边缘节点 ¥25/100GB 比光年梯 ¥18/120GB 贵 7 元，值不值得买？',
+            a: '如果单看每 100GB 价格，光年梯（¥15/100GB）和极连云（¥18/100GB）明显更便宜，这也是边缘节点综合排第 5 的原因。但边缘节点标注为 IEPL 专线，且支持优惠码 xk808，适合已经试过 18 元档、想针对本地晚高峰再做一条专线对照的用户。',
+          },
+          {
+            q: '30 元以内能实现“双机场主备”吗？',
+            a: '按折前标价，光年梯（¥18）+ 快狸（¥15）是 ¥33；但两家结账时分别使用优惠码（GNT80 和 kl888）后，实际到手价通常会落进 30 元以内，合计 170GB 流量且互为备份，对重度依赖外网办公的人非常实用。',
+          },
+          {
+            q: '这 6 家机场的订阅能放进同一个 Clash 客户端里切换吗？',
+            a: '完全可以。Clash Verge Rev、FlClash 等客户端都支持同时保存多个订阅配置，平时用主力订阅，遇到某晚线路维护时在侧边栏一键切换备用配置即可，整个过程不到 5 秒。',
+          },
+          {
+            q: '怎么判断自己需不需要把预算从 20 元提到 30 元？',
+            a: '问自己两个问题：第一，你对“哪怕断网半小时也会耽误工作”的容忍度低不低？第二，你所在的运营商晚高峰用 18 元档是否卡顿？如果两个答案都是“否”，留在 18 元档即可，不必多花钱。',
+          },
+        ],
       },
     },
     {
@@ -44,32 +274,119 @@ export function getStaticPaths() {
       props: {
         maxPrice: 50,
         label: '50 元以内机场',
-        title: '50 元以内机场推荐 — 300GB 至 1TB 大流量与官方线路对比',
-        description: '汇总月均 50 元以内的进阶大流量套餐与官方运营线路，适合重度影音、多设备与稳定办公需求。',
+        title: '50 元以内机场推荐 — 双梯主备组合、大流量升档与全 6 家对比',
+        description:
+          '详解 30–50 元月预算的最优花法：对比全 6 家基准月付，拆解“主备双梯防失联组合”与官网高流量升档的算账逻辑。',
         directAnswer:
-          '¥30–¥50/月 区间兼顾了大流量（300GB–1TB）与更高运营确定性（如搬瓦工官方 Just My Socks LA 500）。如果单月预算超过 ¥50，也可进一步对比 WgetCloud 等高端专线。',
+          '当月预算来到 ¥30–¥50 时，你已经远远超过了单买一家基准月付的门槛（本站 6 家基准月付折前最高仅 ¥25）。在这个价位，最聪明的做法通常不是“找一家卖 50 块的神秘高价站”，而是采用「主力 120GB + 备用 100GB 双梯组合」（如光年梯 ¥18 + 极连云 ¥18 = 折前 ¥36 得 220GB 双线容灾），或在先月付验证稳定后，直接在官网面板升档到 200GB–500GB 进阶包。',
+        whatYouGet: {
+          heading: '预算给到 50 元，为什么“组合策略”往往胜过单买高价包？',
+          intro:
+            '在消费决策里，很多用户预算充足时习惯把 50 元全押在一家服务商的高级套餐上。但在跨境网络这个高度受上游机房、海底光缆和本地运营商互联影响的行业里，“单点故障”是客观存在的——再贵的单家机场，也可能遇到临时维护或某条入口被波动。把 30–50 元拆开看，你会发现更稳的解法：',
+          points: [
+            '方案 A：双百 G 主备组合（折前 ¥36/月，总计 220GB）——光年梯（¥18/120GB，码 GNT80）+ 极连云（¥18/100GB，码 JLY888）。叠码后实付大概率在 30 元上下，既把月流量推到 220GB 级别，又天然拥有两套独立订阅与节点池，一家抖动秒切另一家。',
+            '方案 B：混合中转 + IEPL 专线组合（折前 ¥43/月，总计 220GB）——光年梯（¥18/120GB，码 GNT80）+ 边缘节点（¥25/100GB，码 xk808）。平时刷视频和下载走性价比更高的光年梯，重要远程会议或对延迟敏感的实时交互走边缘节点，各司其职。',
+            '方案 C：先测基准档，再升官网大流量档——如果你确实单月需要 300GB–500GB 流量且不想维护两套订阅，可以先用 18 元或 15 元基准档测通本地运营商晚高峰，确认稳定后再在对应官网面板选购更高流量的月付套餐。',
+          ],
+        },
+        buyingTips: {
+          heading: '50 元以内进阶用户的 3 条高阶配置思路',
+          tips: [
+            {
+              title: '利用 Clash 的代理组/多配置，把双梯玩出“自动兜底”',
+              body: '把两家机场分别导入 Clash Verge Rev 后，不仅能手动一键切换，进阶用户还可以通过 Mihomo 的 `proxy-providers` 合并节点池，给日常办公配置 `fallback`（故障转移）组：主节点超时自动切到备用机场，远程会议和代码推送几乎无感。',
+            },
+            {
+              title: '算清楚 365 天总拥有成本（TCO），不要盲目冲年付',
+              body: '月花 ¥36 买双梯，一年总投入约 ¥432（叠码后更低），而且每个月都有随时撤退、随时换掉变慢那一家的主动权。相比一次性掏 300–500 元锁死在某一家不知明年的年付里，按月灵活调整反而风险更低。',
+            },
+            {
+              title: '多设备家庭/工作室场景，先核对并发与局域网共享',
+              body: '50 元档用户经常有手机、电脑、iPad、Apple TV 等 4–6 台设备同时在线。如果你在软路由或主电脑开启局域网代理（Allow LAN），所有内网设备在机场侧通常体现为同一出口 IP，但仍需留意官网套餐条款中的设备/IP 并发说明，避免触发风控。',
+            },
+          ],
+        },
+        pitfalls: {
+          heading: '50 元预算段最容易交的 3 笔“冤枉钱”',
+          items: [
+            '花 50 元买不知名“高端定制专线”却没先测月付：市面上不少溢价极高的“私人定制机场”只是拿普通中转换个皮肤卖高价，价格贵不代表不跑路，任何高价套餐都要坚持月付验证。',
+            '把预算全押在单一机场，忽略“容灾”价值：对远程开发者和跨境电商从业者来说，断网两小时损失的效率远不止 15 块钱，留一条独立备用订阅远比买单家豪华版更实用。',
+            '忽略 AI 平台的 IP 纯净度要求：预算到 50 元的用户往往高频使用 Claude、OpenAI API、海外支付或社媒账号。遇到风控拦截时，不一定需要换更贵的机场，先在节点里切换不同地区落地（如日本、新加坡、美国）或排查 DNS 泄露往往就能解决。',
+          ],
+        },
+        personaFit: {
+          suitable: [
+            '远程办公者、全职开发者、跨境运营等对“全天候不断联”有硬性要求的用户',
+            '每月流量需求在 150GB–250GB 之间、希望通过双梯叠加既扩容又容灾的用户',
+            '拥有多台设备（电脑 + 手机 + 平板/电视）且预算在 30–50 元/月的进阶用户',
+          ],
+          notSuitable: [
+            '每月只用 30GB–80GB 的普通个人用户（留在 18 元档光年梯或极连云即可，没必要花到 50 元）',
+            '单月流量超过 1TB 的极重度下载/PT 场景（建议结合本地分流或专门核对大流量升档规则）',
+          ],
+        },
+        faq: [
+          {
+            q: '预算 50 元以内，为什么表格里还是展示 15–25 元的基准月付？',
+            a: '因为本站严格收录 6 家实录品牌的标准月付入门/主力基准价，不做虚高标价。你的预算在 50 元以内时，既可以单买其中任意一家，也可以任选两家组合成“双百 G 主备方案”（如光年梯 + 极连云折前仅 ¥36），把钱花在更高的可用性和冗余流量上。',
+          },
+          {
+            q: '买两家 18 元的（共 220GB）和单买一家 36 元的高流量档，哪个更好？',
+            a: '对看重稳定性的办公和 AI 用户，双梯组合（光年梯 + 极连云）明显更稳，因为两家独立运营，同时出故障的概率极低；只有在你单台设备懒得切订阅、且已经验证过某一家极其稳定时，才优先考虑单家升档。',
+          },
+          {
+            q: '用 50 元预算做双梯时，推荐哪两家搭配？',
+            a: '最省心且性价比最高的是「光年梯（¥18/120GB，码 GNT80）+ 极连云（¥18/100GB，码 JLY888）」，折前 ¥36 共 220GB；如果想兼顾不同线路架构，可选「光年梯（¥18/120GB）+ 边缘节点（¥25/100GB，码 xk808）」，折前 ¥43 共 220GB。',
+          },
+          {
+            q: '预算超过 50 元还有必要继续往上加吗？',
+            a: '对绝大多数个人用户来说，30–50 元已经是边际效益很高的天花板了。除非你有明确的团队多设备并发、固定原生静态住宅 IP（跨境电商/社媒养号刚需）或单月 500GB 以上纯 4K 影音需求，否则不必盲目追高价。',
+          },
+        ],
       },
     },
   ];
+
+  return tiers;
 }
 
 const { tier } = Astro.params;
-const { maxPrice, label, title, description, directAnswer } = Astro.props;
+const {
+  maxPrice,
+  label,
+  title,
+  description,
+  directAnswer,
+  fallbackNotice,
+  whatYouGet,
+  buyingTips,
+  pitfalls,
+  personaFit,
+  faq,
+} = Astro.props as BudgetTierProps;
 
-const matchedPlans = getAllEnrichedPlans()
+const allPlans = getAllEnrichedPlans();
+const matchedPlans = allPlans
   .filter((p) => {
     const comparePrice = p.isOneTime ? p.price : (p.monthlyCost ?? p.price);
     return comparePrice <= maxPrice;
   })
-  .sort((a, b) => (a.costPer100GB ?? 999) - (b.costPer100GB ?? 999));
+  .sort((a, b) => a.brand.rank - b.brand.rank);
+
+const isFallback = matchedPlans.length === 0;
+const fallbackPlans = allPlans
+  .filter((p) => p.price <= 15)
+  .sort((a, b) => a.brand.rank - b.brand.rank);
+
+const displayPlans = isFallback ? fallbackPlans : matchedPlans;
 ---
 
 <BaseLayout title={title} description={description} canonicalPath={`/budget/${tier}/`}>
   <section class="page-masthead">
     <div class="container">
       <Breadcrumbs items={[{ label: '预算选型', href: '/budget/' }, { label }]} />
-      <div class="kicker">预算档位专题 · ≤ ¥{maxPrice}</div>
-      <h1>{label}：符合预算的公开套餐对比</h1>
+      <div class="kicker">预算档位专题 · ≤ ¥{maxPrice}/月</div>
+      <h1>{label}：实录套餐对比与理性选型指南</h1>
       <p class="lead">{description}</p>
     </div>
   </section>
@@ -77,18 +394,139 @@ const matchedPlans = getAllEnrichedPlans()
   <section class="section">
     <div class="container">
       <div class="direct-answer">
-        <div class="direct-answer__label">本预算档选型建议</div>
+        <div class="direct-answer__label">本预算档核心结论</div>
         <p>{directAnswer}</p>
       </div>
 
-      <PlanTable plans={matchedPlans} showRank={true} caption={`${label}套餐表`} />
+      {isFallback && fallbackNotice && (
+        <div class="panel--disclosure" style="margin-bottom:1.5rem;">
+          <strong>档位说明：</strong>
+          {fallbackNotice}
+        </div>
+      )}
 
-      <div class="cluster" style="margin-top:2rem;">
-        <a href="/budget/under-10/" class="btn btn--ghost btn--sm">10元以内</a>
-        <a href="/budget/under-20/" class="btn btn--ghost btn--sm">20元以内</a>
-        <a href="/budget/under-30/" class="btn btn--ghost btn--sm">30元以内</a>
-        <a href="/budget/under-50/" class="btn btn--ghost btn--sm">50元以内</a>
-        <a href="/tools/budget-calculator/" class="btn btn--primary btn--sm">自定义预算筛选</a>
+      <div class="section-header" style="margin-bottom:1.5rem;">
+        <div class="section-header__copy">
+          <h2>{isFallback ? '最贴近本预算的 ¥15 档入门套餐（叠码更低）' : `${label}实录套餐对照表`}</h2>
+          <p>
+            按本站综合排名（#1–#6）排序，所有价格均为折前公开标价，结账输入专属优惠码可享实际折扣。
+          </p>
+        </div>
+        <a href="/tools/budget-calculator/" class="btn btn--secondary btn--sm">打开预算计算器</a>
+      </div>
+
+      <PlanTable plans={displayPlans} showRank={true} caption={`${label}参考套餐表`} />
+
+      <div class="cluster" style="margin-top:1.75rem;">
+        <a href="/budget/under-10/" class={`btn btn--sm ${tier === 'under-10' ? 'btn--primary' : 'btn--ghost'}`}>10元以内</a>
+        <a href="/budget/under-20/" class={`btn btn--sm ${tier === 'under-20' ? 'btn--primary' : 'btn--ghost'}`}>20元以内</a>
+        <a href="/budget/under-30/" class={`btn btn--sm ${tier === 'under-30' ? 'btn--primary' : 'btn--ghost'}`}>30元以内</a>
+        <a href="/budget/under-50/" class={`btn btn--sm ${tier === 'under-50' ? 'btn--primary' : 'btn--ghost'}`}>50元以内</a>
+        <a href="/tools/plan-comparison/" class="btn btn--ghost btn--sm">多套餐并排对比</a>
+        <a href="/tools/traffic-calculator/" class="btn btn--ghost btn--sm">估算月流量需求</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--surface">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-header__copy">
+          <h2>{whatYouGet.heading}</h2>
+          <p>{whatYouGet.intro}</p>
+        </div>
+      </div>
+      <div class="panel">
+        <ul class="stack-sm" style="margin:0;padding-left:1.25rem;line-height:1.85;color:var(--ink-secondary);">
+          {whatYouGet.points.map((pt) => (
+            <li>{pt}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-header__copy">
+          <h2>{buyingTips.heading}</h2>
+          <p>把价格、流量余量和客户端分流放进同一本账里算，避免只看标价做决定。</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        {buyingTips.tips.map((tip, idx) => (
+          <div class="panel panel--featured">
+            <div class="badge badge--forest" style="margin-bottom:0.75rem;">建议 0{idx + 1}</div>
+            <h3 style="margin-top:0;font-size:1.08rem;">{tip.title}</h3>
+            <p style="margin-bottom:0;font-size:0.92rem;line-height:1.8;color:var(--ink-secondary);">{tip.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--surface">
+    <div class="container">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="badge badge--caution" style="margin-bottom:0.75rem;">避坑提醒</div>
+          <h2 style="margin-top:0;font-size:1.35rem;">{pitfalls.heading}</h2>
+          <ul class="stack-sm" style="margin:0;padding-left:1.2rem;line-height:1.8;color:var(--ink-secondary);font-size:0.93rem;">
+            {pitfalls.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="panel">
+          <div class="badge badge--forest" style="margin-bottom:0.75rem;">人群匹配</div>
+          <h2 style="margin-top:0;font-size:1.35rem;">这个预算档适合谁 / 不适合谁？</h2>
+          <h3 style="font-size:0.95rem;color:var(--brand-forest);margin-bottom:0.5rem;">适合选择本档位：</h3>
+          <ul class="stack-sm" style="margin:0 0 1.25rem;padding-left:1.2rem;line-height:1.75;color:var(--ink-secondary);font-size:0.92rem;">
+            {personaFit.suitable.map((s) => (
+              <li>{s}</li>
+            ))}
+          </ul>
+          <h3 style="font-size:0.95rem;color:var(--status-caution);margin-bottom:0.5rem;">建议加预算或换方案：</h3>
+          <ul class="stack-sm" style="margin:0;padding-left:1.2rem;line-height:1.75;color:var(--ink-secondary);font-size:0.92rem;">
+            {personaFit.notSuitable.map((n) => (
+              <li>{n}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-header__copy">
+          <h2>{label}常见问题（FAQ）</h2>
+          <p>结合本站实录套餐规则与日常 Clash 使用经验整理。</p>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        {faq.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <div class="faq-item__body">{item.a}</div>
+          </details>
+        ))}
+      </div>
+
+      <div class="panel panel--tinted" style="margin-top:2rem;">
+        <div style="font-weight:600;margin-bottom:0.65rem;">继续阅读相关选型指南与实录评测</div>
+        <div class="cluster">
+          <a href="/guides/airport-pricing/" class="btn btn--ghost btn--sm">机场定价与成本拆解</a>
+          <a href="/guides/selection-method/" class="btn btn--ghost btn--sm">机场选型方法论</a>
+          <a href="/clash/compatibility/" class="btn btn--ghost btn--sm">Clash 客户端兼容指南</a>
+          <a href="/reviews/guangnianti-review/" class="btn btn--ghost btn--sm">光年梯评测</a>
+          <a href="/reviews/jilianyun-review/" class="btn btn--ghost btn--sm">极连云评测</a>
+          <a href="/ranking/monthly/" class="btn btn--ghost btn--sm">月付机场排行榜</a>
+        </div>
       </div>
     </div>
   </section>

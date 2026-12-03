@@ -4,60 +4,420 @@ import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
 import PlanTable from '../../components/pricing/PlanTable.astro';
 import { getAllEnrichedPlans } from '../../utils/pricing';
 
+interface ComparisonRow {
+  dimension: string;
+  colA: string;
+  colB: string;
+  takeaway: string;
+}
+
+interface RankingFaq {
+  q: string;
+  a: string;
+}
+
+interface RankingTypeProps {
+  title: string;
+  description: string;
+  kicker: string;
+  h1: string;
+  directAnswer: string;
+  fallbackNotice?: string;
+  tableHeading: string;
+  tableSubheading: string;
+  compareHeading: string;
+  compareIntro: string;
+  compareCols: [string, string];
+  compareRows: ComparisonRow[];
+  principlesHeading: string;
+  principles: { title: string; body: string }[];
+  checklistHeading: string;
+  checklist: string[];
+  faq: RankingFaq[];
+}
+
 export function getStaticPaths() {
-  return [
+  const types: { params: { type: string }; props: RankingTypeProps }[] = [
     {
       params: { type: 'monthly' },
       props: {
-        title: '月付机场排行榜 — 低风险按月付费套餐价格对比',
-        description: '仅收录支持月付结算的机场套餐，按每 100GB 单位流量成本与月付价格对比，降低试错与跑路风险。',
+        title: '月付机场排行榜 — 2026 实录 6 家低风险按月付费套餐对比',
+        description:
+          '完整收录本站 6 家核验在营品牌的月付基准套餐，按综合排名与每 100GB 折前成本透明排序，帮助新手与主力用户把单次试错风险锁死在 ¥15–¥25。',
         kicker: '月付机场榜',
-        h1: '月付机场排行榜：优先控制单次投入风险',
+        h1: '月付机场排行榜：把单次试错成本压到最低',
         directAnswer:
-          '无论老牌还是新晋机场，首次下单都建议从月付开始。月付虽然折算单价略高于年付，但可将单次最大风险锁定在 ¥10–¥50 之间，并且方便随时根据晚高峰表现更换服务。',
+          '无论老牌还是新晋机场，首次接触都强烈建议只从月付开始。月付把单次最大沉没成本锁在 ¥15–¥25（叠码后更低），同时保留每个月随时换掉晚高峰变慢线路的主动权。本站 6 家实录月付中，综合第 1 光年梯（折前 ¥18/120GB，码 GNT80）与第 2 极连云（折前 ¥18/100GB，码 JLY888）性价比最均衡；纯轻度用户则可从 ¥15 档的快狸、速界或可信云起步。',
+        tableHeading: '6 家实录月付机场综合排行（#1–#6）',
+        tableSubheading:
+          '严格按本站综合顺位展示，所有价格为折前公开标价，点击直达后在结算页输入对应优惠码即可享折后实付价。',
+        compareHeading: '为什么我们把“支持月付”当成排名的第一道门槛？',
+        compareIntro:
+          '很多新手刚入坑时会被“年付立省 40%”的弹窗吸引，但在跨境代理这个高度依赖上游机房与本地运营商路由的行业里，月付和长周期的底层风险完全不同：',
+        compareCols: ['按月付费（推荐起步）', '盲目直接年付（高风险）'],
+        compareRows: [
+          {
+            dimension: '单次最大资金风险',
+            colA: '¥15–¥25（叠码更低），随时可止损',
+            colB: '¥150–¥400 一次性锁死，通常不支持退款',
+            takeaway: '月付把试错成本控制在两杯奶茶以内',
+          },
+          {
+            dimension: '应对晚高峰线路变化',
+            colA: '下个月不满意直接换，零心理负担',
+            colB: '路由绕路或超售卡顿也只能硬着头皮用完',
+            takeaway: '保持“随时用脚投票”的议价权最关键',
+          },
+          {
+            dimension: '本地宽带适配验证',
+            colA: '先用 30 天测遍电信/联通/移动晚高峰',
+            colB: '没测过自家宽带就交一年钱，纯靠运气',
+            takeaway: '跨省跨网差异大，必须本地实测',
+          },
+          {
+            dimension: '全年折算总价',
+            colA: '叠优惠码后全年约 ¥150–¥220',
+            colB: '看似便宜 20%–30%，但踩一次雷就全赔光',
+            takeaway: '省小钱亏大钱是最常见的消费陷阱',
+          },
+        ],
+        principlesHeading: '挑月付机场的 3 条硬核原则',
+        principles: [
+          {
+            title: '先算每 100GB 成本，再看月费绝对值',
+            body: '光年梯（¥18/120GB）每 100GB 折前只要 ¥15.00，极连云（¥18/100GB）为 ¥18.00，比 ¥15/50GB（每 100GB ¥30.00）划算近一倍。只有当你确定每月绝对用不到 50GB 时，选 ¥15 档才更省钱。',
+          },
+          {
+            title: '重点测 20:00–23:30 的晚高峰真实体感',
+            body: '白天测速漂亮毫无参考价值。月付到手第一周，专门在晚上 8 点半后打开你最常用的 AI 网页、YouTube 1080P 和代码仓库，看延迟是否剧烈抖动、视频是否频繁转圈。',
+          },
+          {
+            title: '重要工作流尽量准备“一主一备”两条月付',
+            body: '如果你靠海外网络吃饭（开发、学术、跨境），单靠一家月付仍可能遇到临时维护。用光年梯（¥18）搭一条快狸/速界/可信云（¥15），叠码后月投入约 26–30 元，就能换来极高的不断联冗余。',
+          },
+        ],
+        checklistHeading: '月付下单与首月验证 5 步清单',
+        checklist: [
+          '下单前在结算页确认已正确输入专属优惠码（如 GNT80 / JLY888 / kl888 / sujie888 / xk808 / kxy80），核对折后实付金额。',
+          '查看官网套餐页的“同时在线设备数/IP 上限”与流量重置日规则（按购买日滚动 30 天还是自然月 1 号重置）。',
+          '将订阅导入 Clash Verge Rev、FlClash 或 Mihomo 后，第一时间切到 Rule（规则）模式，避免国内流量走代理浪费额度。',
+          '检查节点列表中各个地区的倍率标识（1x / 1.5x / 2x），日常浏览与视频优先锁在 1x 常规节点上。',
+          '首月用满 25 天后在客户端复盘实际流量消耗：用不完一半可下月降档，月底告急则升级百 G 档或双梯叠加。',
+        ],
+        faq: [
+          {
+            q: '6 家月付机场里，新手第一单最推荐试哪家？',
+            a: '如果每月会刷点视频、用 AI 和查资料，首选综合第 1 的光年梯（折前 ¥18/120GB，码 GNT80），同价位流量最足；如果预算死卡 15 元且只看网页和文字 AI，可以先试第 3 名快狸（¥15/50GB，码 kl888）或第 6 名可信云（¥15/60GB，码 kxy80）。',
+          },
+          {
+            q: '月付到期会自动从支付宝/微信扣费吗？',
+            a: '绝大多数机场采用手动续费制，不会绑定免密自动扣款；到期前需要自行登录官网续费或重新下单（具体以各家支付页提示为准）。',
+          },
+          {
+            q: '为什么边缘节点 ¥25/100GB 排在第 5 名？',
+            a: '本站综合排序高度看重价格与流量的透明性价比。边缘节点标注 IEPL 专线且支持优惠码 xk808，但折前 ¥25/100GB 比极连云贵 7 元、比光年梯贵 7 元且少 20GB，因此更适合作为已经试过 18 元档之后的专线横向对照选项。',
+          },
+          {
+            q: '月付用得非常顺手之后，应该一直续月付还是转年付？',
+            a: '如果连续 2–3 个月在你的本地运营商晚高峰都很稳，且该品牌年付折扣幅度确实可观、年付总金额在你“即使半年后变慢也不心疼”的范围内，才考虑转季付或轻量年付；否则继续按月续费最稳妥。',
+          },
+        ],
       },
     },
     {
       params: { type: 'yearly' },
       props: {
-        title: '年付机场排行榜 — 折算月均成本与风险提示',
-        description: '整理提供年付套餐的机场品牌，统一按年付总价除以 12 折算月均成本，并提示长周期消费风险。',
+        title: '年付机场排行榜 — 折算月均回本算账与年付前必测月付清单',
+        description:
+          '客观拆解年付机场的回本周期、跑路与线路缩水风险，提供年付前必测的 6 家实录月付基准套餐清单，帮理性用户避免盲目长周期锁死。',
         kicker: '年付机场榜',
-        h1: '年付机场排行榜：折算月均价对比与理性提醒',
+        h1: '年付机场排行榜：算清回本账，先月付再谈年付',
         directAnswer:
-          '年付套餐通常能将折算月均成本压低至 ¥8–¥10 左右，但仅建议在「已经连续月付体验稳定」或「金额较低、可承受风险」的前提下考虑轻量年付，切勿盲目购买高额多年套餐。',
+          '年付的核心诱惑是把折算月均成本压低 15%–30%，但它的核心风险是“把未来 12 个月的线路质量一次性提前买单”。本站数据库坚持先核验并收录 6 家品牌的月付基准价（¥15–¥25），不鼓励任何人在没测过月付前直接买年付。下表展示 6 款必测的月付基准套餐——先用 1 个月跑通本地晚高峰，再决定是否去官网面板升级季付或年付。',
+        fallbackNotice:
+          '透明度说明：为防止诱导读者盲目投入大额长周期预付款，本站套餐库目前统一收录 6 家品牌的月付基准档（折前 ¥15–¥25），暂未直接录入年付报价。下表按综合排名列出这 6 款年付前必测的月付基准套餐；实测稳定后，可在各家官网结算页自行核对季付/半年付/年付的实时折扣。',
+        tableHeading: '年付前必测：6 家实录月付基准套餐（按综合排名）',
+        tableSubheading:
+          '任何一家机场，都请先花 ¥15–¥25（叠码更低）跑满 30 天实测，确认晚高峰、AI 访问与流媒体均符合预期后再考虑长周期套餐。',
+        compareHeading: '年付到底值不值？一笔真实的“回本与风险”算账',
+        compareIntro:
+          '假设某品牌月付折后 ¥15/月（一年 ¥180），官网提供 8 折年付 ¥144（折算 ¥12/月，看似全年省 ¥36）。下面把可能发生的 4 种现实结局摊开算一遍：',
+        compareCols: ['坚持按月续费（¥15/月）', '直接买年付（¥144/年）'],
+        compareRows: [
+          {
+            dimension: '结局 A：全年 12 个月都很稳',
+            colA: '实付 ¥180，多花 ¥36 买灵活度',
+            colB: '实付 ¥144，净省 ¥36（每月省 ¥3）',
+            takeaway: '最理想情况仅省下一顿快餐钱',
+          },
+          {
+            dimension: '结局 B：第 4 个月晚高峰开始卡顿',
+            colA: '第 4 个月止损换家，前 3 个月仅花 ¥45',
+            colB: '已付 ¥144，剩下 8 个月折合 ¥96 沉没',
+            takeaway: '只要中途变慢，年付立刻倒亏',
+          },
+          {
+            dimension: '结局 C：第 6 个月流量需求突然翻倍',
+            colA: '下个月直接换更大流量档位或双梯',
+            colB: '往往需要补高额差价，或放弃旧套餐重买',
+            takeaway: '需求变动时年付极不灵活',
+          },
+          {
+            dimension: '结局 D：服务商停止运营或更换路线',
+            colA: '最大损失不超过当月剩余几天（< ¥15）',
+            colB: '大概率无处申诉，剩余月份直接清零',
+            takeaway: '长周期预付永远承担对手方风险',
+          },
+        ],
+        principlesHeading: '什么时候才算“相对安全”地考虑年付？',
+        principles: [
+          {
+            title: '条件一：至少已经连续月付稳定使用了 2–3 个月',
+            body: '不要看别人说稳就买年付。必须自己在同一条家庭宽带和手机 5G 网络下，经历过工作日和周末晚高峰、经历过特殊网络波动期，确认恢复速度和客服工单响应都靠谱。',
+          },
+          {
+            title: '条件二：单笔年付总价控制在“可承受的心理底线”内',
+            body: '如果你买的是折算月均 8–10 元的轻量年付小包（全年总价 100 元左右），即使半年后线路降级，损失也还在可接受范围；但如果是 400–800 元的高价大流量年付，强烈建议改为季付或月付。',
+          },
+          {
+            title: '条件三：绝不把“唯一一条梯子”押在单一高价年付上',
+            body: '就算你给主力买了年付，手里也最好留一条低门槛月付备用（如快狸/可信云 ¥15 档）或随时可启用的第二备选，避免主力突发维护时彻底失联。',
+          },
+        ],
+        checklistHeading: '购买任何年付套餐前的 5 项防坑自查',
+        checklist: [
+          '核实官网是否同时提供月付选项：只卖年付、拒绝提供月付试水的机场，属于极高风险信号，直接绕道。',
+          '算清“年付折算月均价”对比“月付叠优惠码价”的真实差额：很多时候月付叠码（如 GNT80、JLY888）之后，年付省下的钱远没宣传的那么多。',
+          '确认年付套餐是“每月按期重置固定流量”还是“一年给一笔总流量包”，两者使用体验完全不同。',
+          '切勿轻信“买一年送一年”“终身会员”“三年超值包”等反常大额促销，这在行业内常是现金流吃紧的危险前兆。',
+          '保存好官网备用域名、工单入口与订阅链接备份，避免日后失联找不到续费或重置入口。',
+        ],
+        faq: [
+          {
+            q: '为什么本站年付榜里展示的还是月付价格？',
+            a: '因为我们坚持数据真实可核验，目前数据库统一记录 6 家品牌的月付基准价，且我们一贯主张“先月付后年付”。把这 6 款基准月付列出来，就是为了让你先花十几块钱测通，再按需在官网面板查看实时季付或年付。',
+          },
+          {
+            q: '季付、半年付和年付，哪个周期折中最好？',
+            a: '如果你已经月付用顺手、实在嫌每个月手动续费麻烦，季付（3 个月）是比年付健康得多的折中方案：既减少续费频次，又把单次资金风险锁在 50 元上下。',
+          },
+          {
+            q: '网上看到 60 元一年的超低价年付小包，能买来做备用吗？',
+            a: '小额几十块钱如果当成“丢了不心疼的纯备用”，心理预期放低未尝不可；但千万别指望 60 元一年能扛住晚高峰 4K 或高频 AI 办公，更别拿它当唯一主力。',
+          },
+          {
+            q: '用本站的优惠码（比如 GNT80、JLY888）买季付或年付也能打折吗？',
+            a: '不同品牌优惠码的适用周期（是否仅限首次月付或全周期可用）以官网实时结算页提示为准，结账前输入优惠码查看最终实付金额即可一目了然。',
+          },
+        ],
       },
     },
     {
       params: { type: 'lifetime' },
       props: {
-        title: '一次性不限时机场排行榜 — 按量计费与备用流量包',
-        description: '独立统计流量不过期、不按月清零的一次性与不限时机场流量包，适合低频用户与防失联备用。',
+        title: '一次性不限时机场排行榜 — 按量备用思路与低门槛月付替代',
+        description:
+          '深度拆解一次性不限时流量包的真实适用人群与隐藏陷阱，对比低频用户买不限时包与选 ¥15 轻量月付（快狸、速界、可信云）的真实账本。',
         kicker: '一次性 / 不限时榜',
-        h1: '一次性与不限时流量包排行榜',
+        h1: '一次性与不限时流量包：低频备用怎么选不踩坑',
         directAnswer:
-          '如果你的月流量消耗不足 30GB，或者需要一个常驻备用的防失联线路，不限时按量流量包往往比每月清零的月付更省钱。注意本榜按总价与总流量计算单位成本，不与月重置套餐直接混比。',
+          '“流量不过期、用完为止”的不限时流量包，本质上只适合两类人：① 每月实际用量低于 20GB–30GB 的极低频查询用户；② 已经有一条稳定主力、只想花一笔小钱常驻一条“防失联备胎”的人。需要提醒的是，行业内并没有真正的“永久服务器”，不限时包同样受限于品牌存续周期。本站 6 家实录库当前主打可核验的按月基准档，下表优先列出门槛最低的 ¥15–¥18 档位作为低成本备用或月付替代参考。',
+        fallbackNotice:
+          '档位说明：本站套餐数据库当前统一收录 6 家品牌的月付基准档，暂未收录第三方“不限时/永久流量包”。下表列出 4 款折前 ¥15–¥18 的低门槛月付（光年梯、快狸、速界、可信云），如果你是常规轻度用户，直接按月付叠码使用往往更灵活；若确需不限时按量包，建议在实测月付后查看各家官网面板是否提供按量不限时档位。',
+        tableHeading: '低门槛入门与防失联备选方案（折前 ¥15–¥18）',
+        tableSubheading:
+          '按综合排名展示：日常每月消耗 30GB–120GB 直接选月付更划算；若只是偶尔应急，下文帮你算清不限时包与轻量月付的临界点。',
+        compareHeading: '不限时流量包 vs ¥15 轻量月付：每月用多少 GB 才该买不限时？',
+        compareIntro:
+          '很多人觉得“月付月底清零很亏，不限时永远不过期一定更赚”。其实把单 GB 成本和资金占用放进同一张表里算，分界线非常清晰：',
+        compareCols: ['一次性不限时流量包（假设 ¥30/100GB）', '低门槛月付（如 ¥15/50–60GB 叠码）'],
+        compareRows: [
+          {
+            dimension: '月均消耗 10GB（极低频/纯备用）',
+            colA: '可用约 10 个月，折合月均仅 ¥3',
+            colB: '每月都要续 ¥12–¥15，10 个月花 ¥120+',
+            takeaway: '极低频和防失联备用：不限时完胜',
+          },
+          {
+            dimension: '月均消耗 35GB（轻度办公/AI）',
+            colA: '不到 3 个月用完，折合月均约 ¥10.5',
+            colB: '折前 ¥15 叠码后约 ¥12，差距很小',
+            takeaway: '30–40GB 是两者的盈亏临界点',
+          },
+          {
+            dimension: '月均消耗 80–120GB（正常主力）',
+            colA: '1 个月就用完，月均 ¥30 反而贵得多',
+            colB: '光年梯折前 ¥18/120GB（码 GNT80）便宜一半',
+            takeaway: '正常主力用户买不限时反而血亏',
+          },
+          {
+            dimension: '线路质量与节点权限',
+            colA: '部分机场会给不限时包缩减专线节点或提高倍率',
+            colB: '正常享受当前档位完整节点列表',
+            takeaway: '买不限时前必须确认是否缩水节点',
+          },
+        ],
+        principlesHeading: '选购不限时 / 备用梯子的 3 条实战经验',
+        principles: [
+          {
+            title: '把“不限时”理解成“半年到一年内用完的按量包”',
+            body: '千万不要把不限时当成“传家宝”一次买 500GB 存着慢慢用三年。机场带宽和域名都在动态变化，不限时包单笔采购金额建议控制在 ¥20–¥50 以内，半年到一年用完再补最安全。',
+          },
+          {
+            title: '核对不限时包的“节点等级”和“倍率限制”',
+            body: '不少商家为了防止低价不限时包挤占高成本 IEPL/IPLC 带宽，会对按量包单独设置更高倍率（如 2x）或隐藏部分低延迟专线节点。下单前务必在商品说明里看清是否与月付同权。',
+          },
+          {
+            title: '主力 + 备用不要买同一家服务商',
+            body: '防失联备用的唯一意义，就是在主力机场突发故障、维护或本地路由抽风时，你能立刻切到另一套完全独立的节点池。因此备用线一定要和主力来自不同品牌（例如主力光年梯 + 备用快狸/极连云/可信云）。',
+          },
+        ],
+        checklistHeading: '低频与备用用户的 4 个避坑提醒',
+        checklist: [
+          '远离标榜“¥99 永久无限流量”的骗局：服务器每月都要交机房费，一次性收几十块钱还承诺永久无限，逻辑上不可能成立。',
+          '检查不限时包是否有“长期不活跃清号”或“订阅链接定期强制重置”规则，以免半年没用关键时刻连不上。',
+          '如果平时每月实际会用掉 40GB 以上，别纠结清零心理，直接买折前 ¥18 的光年梯（120GB，码 GNT80）或极连云（100GB，码 JLY888），单位成本比绝大多数不限时包便宜。',
+          '平时在 Clash 客户端里定期一个月更新一次备用订阅、点一次延迟测试，别等到主力真断网了才发现备用订阅早就过期换域名了。',
+        ],
+        faq: [
+          {
+            q: '我每个月大概只用 25GB 左右，选不限时还是 ¥15 月付？',
+            a: '如果遇到靠谱品牌 ¥20–¥30 给 100GB 的不限时包且节点不缩水，25GB/月用 4 个月确实略省一点；但如果你懒得折腾或担心小众按量包节点质量差，直接选本站 ¥15 档的快狸（码 kl888）、速界（码 sujie888）或可信云（码 kxy80），叠码后每月也就十来块钱，省心透明。',
+          },
+          {
+            q: '为什么不能把不限时流量包和月付套餐直接按“每 100GB 价格”混排？',
+            a: '因为两者的时间约束完全不同：月付 100GB 必须在 30 天内用完，过期作废；不限时 100GB 可以跨多个月按需消耗。把两者混在同一条单价曲线里比较会误导高频和低频两类用户，因此本站始终把两类逻辑分开拆解。',
+          },
+          {
+            q: '怎么在 Clash Verge Rev 里优雅地管理主力 + 备用两条订阅？',
+            a: '在“配置（Profiles）”页面分别导入主力和备用两条订阅链接即可。平时选中主力配置运行；万一遇到主力大面积超时，点一下备用配置即可在 3 秒内完成无缝切换。',
+          },
+          {
+            q: '双梯备用一定要买两家不同价位的吗？',
+            a: '不一定。最常见的搭配是“¥18 主力（光年梯/极连云）+ ¥15 轻量备用（快狸/速界/可信云）”；如果你对两家都有大流量需求，也可以直接配“光年梯 ¥18 + 极连云 ¥18”双百 G 组合。',
+          },
+        ],
       },
     },
     {
       params: { type: 'high-traffic' },
       props: {
-        title: '大流量机场排行榜 — 300GB / 500GB / 1TB 重度套餐对比',
-        description: '筛选 300GB、500GB 及 1TB 超大流量机场套餐，对比每 100GB 单位成本、设备限制与线路类型。',
+        title: '大流量机场排行榜 — 300GB 至 1TB 升档核对清单与双梯叠加方案',
+        description:
+          '面向月耗 200GB–1TB 的重度 4K 影音、多设备与跨境开发用户：对比单家官网升档与百 G 双梯叠加方案，列出倍率、限速与并发设备核对清单。',
         kicker: '大流量机场榜',
-        h1: '大流量机场排行榜（300GB — 1TB）',
+        h1: '大流量机场排行榜：重度影音与多设备怎么买才稳',
         directAnswer:
-          '对于高频观看 YouTube 4K、Netflix 流媒体、跨境下载大文件或多设备共享的用户，选择 300GB–1TB 档位往往能把每 100GB 单位成本降至 ¥5–¥15 区间。',
+          '当你每月流量消耗超过 200GB 甚至逼近 500GB–1TB 时，最怕的不是“多花十块钱”，而是“花大钱买了个晚高峰限速或高倍率扣费的假大流量包”。本站实录的 6 款基准月付最高为 120GB，因此下表先为你锁定 3 款百 G 级主力基准套餐（光年梯 120GB、极连云 100GB、边缘节点 100GB）：200GB 级别可以直接两家叠加（折前 ¥36 得 220GB 外加双线容灾）；300GB–1TB 级别则强烈建议先用这 3 款基准档低成本测通晚高峰速率，再去对应官网面板升档。',
+        fallbackNotice:
+          '档位说明：本站套餐数据库目前仅收录 6 家品牌的基准月付入口档（50GB–120GB），暂未录入 300GB–1TB 高阶包实时报价。下表优先展示 3 款 100GB–120GB 主力基准套餐（按综合排名）：你可以直接双梯叠加凑齐 220GB，或先买 1 个月基准档实测 4K 晚高峰带宽后再于官网升档。',
+        tableHeading: '百 G 级主力基准套餐（大流量升档探路 & 双梯叠加底座）',
+        tableSubheading:
+          '大流量用户切忌盲冲陌生高价包，先用 ¥18–¥25 基准月付验证晚高峰 4K 速率与节点倍率，确认满意再升档或叠加。',
+        compareHeading: '需求超过 120GB 时：双梯叠加 vs 单家官网升档怎么选？',
+        compareIntro:
+          '大流量用户通常面临两条路径——买两家百 G 档叠加，或者在单家官网直接买 300GB–1TB 高阶月付。把核心维度放一起对比：',
+        compareCols: ['双梯叠加（如光年梯 120G + 极连云 100G）', '单家官网升档（300GB–1TB 月付）'],
+        compareRows: [
+          {
+            dimension: '最适配流量区间',
+            colA: '150GB–250GB/月（刚好覆盖双百 G）',
+            colB: '300GB–1TB/月（重度 4K/多端家庭）',
+            takeaway: '200GB 级优先双梯，500GB+ 优先单家升档',
+          },
+          {
+            dimension: '容灾与不断联能力',
+            colA: '天然双节点池，一家维护秒切另一家',
+            colB: '单点依赖，主力维护时全屋/全设备受影响',
+            takeaway: '单家升档也建议额外留一条 ¥15 备用线',
+          },
+          {
+            dimension: '管理与配置复杂度',
+            colA: '客户端导入两条订阅，或用 proxy-providers 合并',
+            colB: '一条订阅走天下，客厅软路由配置最省事',
+            takeaway: '全屋软路由场景单家大包更省心',
+          },
+          {
+            dimension: '首月试错成本',
+            colA: '两家折前合计 ¥36（叠码约 ¥30 左右）',
+            colB: '先花 ¥18–¥25 测通基准档再升档，避免直接踩大雷',
+            takeaway: '无论哪种方案都必须先小额实测',
+          },
+        ],
+        principlesHeading: '选购 300GB–1TB 大流量套餐必须核对的 4 个指标',
+        principles: [
+          {
+            title: '指标一：常用 4K 节点的实际倍率（1x vs 1.5x/2x）',
+            body: '大流量场景下，倍率是最隐蔽的成本放大器。如果一家 500GB 套餐的香港/日本/新加坡节点全是 2x 倍率，它实际上只等于 250GB。测试基准月付时，第一时间看清主力地区节点是不是 1x。',
+          },
+          {
+            title: '指标二：晚高峰带宽上限与 FUP（公平使用降速）条款',
+            body: '看 4K HDR 60fps 视频需要持续稳定的下载带宽。部分便宜大流量机场在用户单日跑超 30GB–50GB 后会触发静默限速，务必在基准月付的周五/周六晚高峰连续测试。',
+          },
+          {
+            title: '指标三：同时在线设备数与软路由局域网共享政策',
+            body: '大流量往往伴随着手机、电脑、iPad、Apple TV 等多台设备同时在线。升档前务必查看官网套餐页的“同时在线 IP/设备上限”，避免因为设备过多触发风控暂停订阅。',
+          },
+          {
+            title: '指标四：严格区分“合法高流量”与“违规 BT/PT 下载”',
+            body: '再大的商用机场流量包也严禁挂 BT/PT 磁力下载或高频爬虫扫描。大体积游戏更新、国内网盘和 BT 下载必须在 Clash Rule 模式或软路由里明确排除走直连。',
+          },
+        ],
+        checklistHeading: '大流量用户省钱又省心的 4 条实操建议',
+        checklist: [
+          '在升级 500GB/1TB 之前，先打开 Clash 连接统计排查一周：确认没有因为误开 Global 全局模式让国内视频、网盘和系统更新白白吃掉几百 GB 流量。',
+          '手机小屏幕把 YouTube 默认画质锁在 1080P，把 4K 留给大屏电视和显示器，单这一项往往就能省掉 30%–40% 的月消耗。',
+          '将“大流量影音/下载”与“核心办公/AI 对话”分流或分梯处理：避免下载跑满节点带宽时拖垮远程会议和 SSH 延迟。',
+          '大流量套餐月费本身较高，更不要一次性冲高额年付——坚持按月续费，确保哪个月晚高峰开始缩水，下个月就能立刻换掉。',
+        ],
+        faq: [
+          {
+            q: '每月用 200GB 左右，买光年梯 + 极连云双梯叠加划算吗？',
+            a: '非常划算。光年梯（折前 ¥18/120GB，码 GNT80）+ 极连云（折前 ¥18/100GB，码 JLY888）折前总共 ¥36 拿到 220GB，叠码后实付更低，既省心又自带双机场防失联容灾。',
+          },
+          {
+            q: '边缘节点 ¥25/100GB 适合大流量 4K 影音吗？',
+            a: '边缘节点标注为 IEPL 专线（优惠码 xk808），如果你对晚高峰延迟和稳定性要求高、且想测专线看 4K 的流畅度，可以先花折前 ¥25 买一个月基准档实测，确认无卡顿后再考虑官网升档或与光年梯混搭。',
+          },
+          {
+            q: '为什么不推荐买市面上“20 元 1TB/无限流量”的便宜大碗机场？',
+            a: '带宽成本是硬约束。20 元给 1TB 或无限流量的低价站，几乎必然通过极高超售比、公网直连劣质线路或严格限速来维持成本，晚高峰打开 4K 视频往往连缓冲条都拉不动，反而浪费时间。',
+          },
+          {
+            q: '怎么快速测算自己家里到底需要 200GB、500GB 还是 1TB？',
+            a: '可以使用本站的在线流量计算器，把家里每天看 1080P 和 4K 的小时数、设备数量和大文件同步量填进去，系统会自动按倍率给出月度建议档位。',
+          },
+        ],
       },
     },
   ];
+
+  return types;
 }
 
 const { type } = Astro.params;
-const { title, description, kicker, h1, directAnswer } = Astro.props;
+const {
+  title,
+  description,
+  kicker,
+  h1,
+  directAnswer,
+  fallbackNotice,
+  tableHeading,
+  tableSubheading,
+  compareHeading,
+  compareIntro,
+  compareCols,
+  compareRows,
+  principlesHeading,
+  principles,
+  checklistHeading,
+  checklist,
+  faq,
+} = Astro.props as RankingTypeProps;
 
 const allPlans = getAllEnrichedPlans();
-const filtered = allPlans
+const matched = allPlans
   .filter((p) => {
     if (type === 'monthly') return p.billingCycle === 'monthly';
     if (type === 'yearly') return p.billingCycle === 'yearly';
@@ -65,7 +425,24 @@ const filtered = allPlans
     if (type === 'high-traffic') return p.effectiveTrafficGB >= 300;
     return true;
   })
-  .sort((a, b) => (a.costPer100GB ?? 999) - (b.costPer100GB ?? 999));
+  .sort((a, b) => a.brand.rank - b.brand.rank);
+
+const isFallback = matched.length === 0;
+const fallbackPlans = (() => {
+  if (type === 'high-traffic') {
+    return allPlans
+      .filter((p) => p.effectiveTrafficGB >= 100)
+      .sort((a, b) => a.brand.rank - b.brand.rank);
+  }
+  if (type === 'lifetime') {
+    return allPlans
+      .filter((p) => p.price <= 15 || p.brand.rank === 1)
+      .sort((a, b) => a.brand.rank - b.brand.rank);
+  }
+  return [...allPlans].sort((a, b) => a.brand.rank - b.brand.rank);
+})();
+
+const displayPlans = isFallback ? fallbackPlans : matched;
 ---
 
 <BaseLayout title={title} description={description} canonicalPath={`/ranking/${type}/`}>
@@ -85,11 +462,132 @@ const filtered = allPlans
         <p>{directAnswer}</p>
       </div>
 
-      <PlanTable plans={filtered} showRank={true} caption={title} />
+      {isFallback && fallbackNotice && (
+        <div class="panel--disclosure" style="margin-bottom:1.5rem;">
+          <strong>榜单口径说明：</strong>
+          {fallbackNotice}
+        </div>
+      )}
 
-      <div class="cluster" style="margin-top:2rem;">
-        <a href="/ranking/" class="btn btn--ghost">返回综合排行榜</a>
-        <a href="/tools/plan-comparison/" class="btn btn--primary">进入多套餐并排对比</a>
+      <div class="section-header" style="margin-bottom:1.5rem;">
+        <div class="section-header__copy">
+          <h2>{tableHeading}</h2>
+          <p>{tableSubheading}</p>
+        </div>
+        <a href="/tools/plan-comparison/" class="btn btn--secondary btn--sm">进入多套餐并排对比</a>
+      </div>
+
+      <PlanTable plans={displayPlans} showRank={true} caption={title} />
+
+      <div class="cluster" style="margin-top:1.75rem;">
+        <a href="/ranking/" class="btn btn--ghost btn--sm">综合总榜</a>
+        <a href="/ranking/monthly/" class={`btn btn--sm ${type === 'monthly' ? 'btn--primary' : 'btn--ghost'}`}>月付榜</a>
+        <a href="/ranking/yearly/" class={`btn btn--sm ${type === 'yearly' ? 'btn--primary' : 'btn--ghost'}`}>年付榜</a>
+        <a href="/ranking/lifetime/" class={`btn btn--sm ${type === 'lifetime' ? 'btn--primary' : 'btn--ghost'}`}>一次性 / 不限时</a>
+        <a href="/ranking/high-traffic/" class={`btn btn--sm ${type === 'high-traffic' ? 'btn--primary' : 'btn--ghost'}`}>大流量榜</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--surface">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-header__copy">
+          <h2>{compareHeading}</h2>
+          <p>{compareIntro}</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              <th>{compareCols[0]}</th>
+              <th>{compareCols[1]}</th>
+              <th>理性结论</th>
+            </tr>
+          </thead>
+          <tbody>
+            {compareRows.map((row) => (
+              <tr>
+                <td style="font-weight:600;">{row.dimension}</td>
+                <td>{row.colA}</td>
+                <td>{row.colB}</td>
+                <td style="color:var(--brand-forest);font-weight:600;">{row.takeaway}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-header__copy">
+          <h2>{principlesHeading}</h2>
+          <p>结合公开套餐结构与理性消费风控框架整理的决策要点。</p>
+        </div>
+      </div>
+
+      <div class={principles.length === 4 ? 'grid-2' : 'grid-3'}>
+        {principles.map((p, idx) => (
+          <div class="panel panel--featured">
+            <div class="badge badge--forest" style="margin-bottom:0.75rem;">要点 0{idx + 1}</div>
+            <h3 style="margin-top:0;font-size:1.06rem;">{p.title}</h3>
+            <p style="margin-bottom:0;font-size:0.92rem;line-height:1.8;color:var(--ink-secondary);">{p.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--surface">
+    <div class="container">
+      <div class="panel">
+        <div class="badge badge--caution" style="margin-bottom:0.75rem;">实操核对清单</div>
+        <h2 style="margin-top:0;font-size:1.35rem;">{checklistHeading}</h2>
+        <ol class="stack-sm" style="margin:0;padding-left:1.3rem;line-height:1.85;color:var(--ink-secondary);font-size:0.94rem;">
+          {checklist.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-header__copy">
+          <h2>{kicker}常见问题（FAQ）</h2>
+          <p>针对本榜结算周期与选型场景的高频疑问解答。</p>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        {faq.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <div class="faq-item__body">{item.a}</div>
+          </details>
+        ))}
+      </div>
+
+      <div class="panel panel--tinted" style="margin-top:2rem;">
+        <div style="font-weight:600;margin-bottom:0.65rem;">相关专题与实录评测入口</div>
+        <div class="cluster">
+          <a href="/budget/under-20/" class="btn btn--ghost btn--sm">20 元以内专题</a>
+          <a href="/traffic/100gb/" class="btn btn--ghost btn--sm">100GB 流量专题</a>
+          <a href="/guides/beginner/" class="btn btn--ghost btn--sm">机场新手入门指南</a>
+          <a href="/guides/selection-method/" class="btn btn--ghost btn--sm">选型方法论</a>
+          <a href="/reviews/guangnianti-review/" class="btn btn--ghost btn--sm">光年梯评测</a>
+          <a href="/reviews/jilianyun-review/" class="btn btn--ghost btn--sm">极连云评测</a>
+          <a href="/reviews/kuaili-review/" class="btn btn--ghost btn--sm">快狸评测</a>
+          <a href="/clash/compatibility/" class="btn btn--ghost btn--sm">Clash 兼容指南</a>
+        </div>
       </div>
     </div>
   </section>
