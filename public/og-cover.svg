@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#FAF9F6" />
+  <rect x="36" y="36" width="1128" height="558" fill="none" stroke="#183D32" stroke-width="2" opacity="0.22" />
+  <rect x="72" y="78" width="64" height="64" rx="6" fill="#183D32" />
+  <text x="104" y="121" text-anchor="middle" font-family="Georgia, serif" font-size="30" font-weight="700" fill="#FAF9F6">CT</text>
+  <text x="156" y="106" font-family="Georgia, serif" font-size="22" font-weight="700" fill="#183D32" letter-spacing="3">CLASHTIZI TOP</text>
+  <text x="156" y="134" font-family="sans-serif" font-size="18" fill="#77776F">Clash 梯子优选 · clashtizi.top</text>
+  <line x1="72" y1="176" x2="1128" y2="176" stroke="#E8E5DC" stroke-width="2" />
+  <text x="72" y="268" font-family="serif" font-size="54" font-weight="700" fill="#183D32">机场推荐：2026稳定机场、</text>
+  <text x="72" y="344" font-family="serif" font-size="54" font-weight="700" fill="#183D32">性价比机场与选择指南</text>
+  <text x="72" y="420" font-family="sans-serif" font-size="26" fill="#52544D">品牌评测 · 套餐价格对比 · 线路类型分析 · Clash / 小火箭全平台兼容</text>
+  <rect x="72" y="476" width="320" height="52" rx="4" fill="#183D32" />
+  <text x="232" y="510" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="600" fill="#FAF9F6">https://clashtizi.top</text>
+  <text x="1128" y="510" text-anchor="end" font-family="monospace" font-size="20" fill="#886E3B">2026 INDEPENDENT CONSUMER INDEX</text>
+</svg>

@@ -22,19 +22,56 @@ const articles = (await getCollection('articles', ({ data }) => !data.draft))
   .sort((a, b) => b.data.updatedDate.localeCompare(a.data.updatedDate))
   .slice(0, 8);
 const guides = (await getCollection('guides', ({ data }) => !data.draft)).slice(0, 5);
+
+const homeTitle = `机场推荐｜2026稳定机场、性价比机场与选择指南 - ${SITE_CONFIG.brandZh}`;
+const homeDescription =
+  '2026机场推荐指南，整理光年梯、极连云、快狸、速界、边缘节点与可信云等机场品牌评测、套餐价格、线路类型、流量规则与客户端兼容信息，涵盖Clash、小火箭、Windows、Mac、Android及Linux客户端，帮助用户了解稳定机场与性价比机场的选择标准。';
+
+const homeFaqs = [
+  {
+    q: '2026年选择稳定机场和性价比机场，第一步该看什么？',
+    a: '先定每月预算上限和真实流量消耗，再算清「每 100GB 折前单位成本」。例如 18 元档的光年梯（120GB，每 100GB ¥15）与极连云（100GB，每 100GB ¥18）适合大多数主力用户；只查资料、月耗不足 50GB 的轻度用户则可考虑 15 元入门档。无论选哪家，首次购买都建议先月付验证晚高峰表现。',
+  },
+  {
+    q: '便宜机场（15元档）和主力性价比机场（18–25元档）有什么区别？',
+    a: '15 元档（如快狸、速界 50GB 或可信云 60GB）胜在绝对月费最低，但单 GB 成本偏高，看视频容易见底；加 3 元到 18 元档就能拿到 100GB–120GB 流量，流量直接翻倍，更适合日常叠加 AI 工具与 1080P 流媒体。',
+  },
+  {
+    q: 'IEPL、IPLC 专线和 BGP 中转线路有什么区别？',
+    a: 'IEPL/IPLC 属于跨境内网专线，不走拥堵的公网国际出口，晚高峰延迟与丢包控制通常更好但成本较高；BGP 中转通过国内多线入口转发海外，性价比较高，但在极端高峰或特殊时期的抗压上限通常低于低超售专线。',
+  },
+  {
+    q: '现在推荐用哪些客户端导入机场订阅（Windows / Mac / Android / iOS / Linux）？',
+    a: '原版 Clash 已停更。桌面端（Windows / macOS / Linux）推荐使用基于 Mihomo 内核的 Clash Verge Rev；Android 与跨端同步推荐 FlClash；iOS 端常用小火箭（Shadowrocket）或 Stash，导入标准订阅后开启规则模式（Rule）即可。',
+  },
+];
+
+const homeFaqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: homeFaqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
 ---
 
 <BaseLayout
-  title="Clash 梯子优选（CLASHTIZI.TOP）— 机场推荐、套餐价格比较与 Clash 兼容消费决策平台"
-  description={SITE_CONFIG.description}
+  title={homeTitle}
+  description={homeDescription}
   canonicalPath="/"
+  jsonLd={homeFaqSchema}
 >
   <!-- 独立编辑式封面 Hero -->
   <section class="section" style="padding-block: 4.5rem 3.5rem; background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-paper) 100%);">
     <div class="container">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;padding-bottom:1.25rem;margin-bottom:2.25rem;border-bottom:1px solid var(--border-strong);font-size:0.8rem;color:var(--ink-muted);">
         <span class="font-editorial-en" style="letter-spacing:0.12em;color:var(--brand-forest);font-weight:700;">
-          CLASHTIZI TOP · INDEPENDENT CONSUMER INDEX
+          CLASHTIZI TOP · 2026 机场推荐与消费决策索引
         </span>
         <span>
           实录 <strong class="font-num" style="color:var(--ink-primary);">{BRANDS.length}</strong> 家排名品牌 ·
@@ -45,23 +82,23 @@ const guides = (await getCollection('guides', ({ data }) => !data.draft)).slice(
 
       <div class="grid-editorial-2" style="align-items: end;">
         <div>
-          <div class="kicker">2026 实录榜单 · 算清价格与流量账</div>
-          <h1 style="font-size: clamp(2.15rem, 4.4vw, 3.35rem); line-height: 1.18; margin-bottom: 1.25rem;">
-            Clash 梯子怎么选？<br />从预算、流量和套餐开始。
+          <div class="kicker">2026 机场推荐指南 · 算清价格、流量与线路账</div>
+          <h1 style="font-size: clamp(2rem, 4.1vw, 3.15rem); line-height: 1.2; margin-bottom: 1.25rem;">
+            机场推荐：2026稳定机场、性价比机场与选择指南
           </h1>
           <p class="lead" style="margin-bottom: 2rem;">
-            把光年梯、极连云、快狸、速界、边缘节点、可信云 6 家品牌的折前月价、月流量、每 100GB 成本和专属优惠码摊开对比，帮您快速挑到顺手又不花冤枉钱的方案。
+            围绕 2026 机场推荐与稳定机场选择需求，本站系统整理光年梯、极连云、快狸、速界、边缘节点、可信云 6 家品牌的机场品牌评测、套餐价格对比、线路类型分析与 Clash、小火箭等全平台客户端兼容知识，帮助您按预算和流量做出理性决策。
           </p>
           <div class="cluster">
             <a href="/ranking/" class="btn btn--primary">查看 1–6 名排行榜</a>
-            <a href="/reviews/" class="btn btn--secondary">阅读深度评测</a>
+            <a href="/reviews/" class="btn btn--secondary">阅读品牌评测</a>
             <a href="/tools/budget-calculator/" class="btn btn--ghost">预算选型计算器</a>
           </div>
         </div>
 
         <aside style="border-left: 1px solid var(--border-strong); padding-left: 1.75rem;">
           <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.08em;color:var(--accent-bronze-dark);margin-bottom:0.75rem;">
-            本期 1–6 名速览
+            2026 机场推荐 1–6 名速览
           </div>
           <ol style="margin:0;padding-left:1.15rem;font-size:0.86rem;color:var(--ink-secondary);display:flex;flex-direction:column;gap:0.45rem;">
             {BRANDS.map((b) => {
@@ -84,33 +121,34 @@ const guides = (await getCollection('guides', ({ data }) => !data.draft)).slice(
     <div class="container">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem;">
         <span style="font-size:0.8rem;font-weight:700;letter-spacing:0.08em;color:var(--ink-muted);">快捷选购入口</span>
-        <span style="font-size:0.8rem;color:var(--ink-muted);">按预算、流量或场景直达对应专题</span>
+        <span style="font-size:0.8rem;color:var(--ink-muted);">按预算、流量、稳定场景或客户端兼容直达专题</span>
       </div>
       <div class="cluster" style="gap:0.65rem;">
-        <a href="/recommend/value/" class="btn btn--ghost">18 元性价比主力</a>
-        <a href="/recommend/cheap/" class="btn btn--ghost">15 元低预算入门</a>
-        <a href="/ranking/" class="btn btn--ghost">综合 1–6 名总榜</a>
+        <a href="/recommend/value/" class="btn btn--ghost">性价比机场（18元档）</a>
+        <a href="/recommend/cheap/" class="btn btn--ghost">便宜机场（15元档）</a>
+        <a href="/recommend/stable/" class="btn btn--ghost">稳定机场推荐</a>
+        <a href="/ranking/" class="btn btn--ghost">2026 机场排行榜</a>
         <a href="/budget/under-20/" class="btn btn--ghost">20 元以内套餐</a>
         <a href="/traffic/100gb/" class="btn btn--ghost">100GB+ 流量档</a>
-        <a href="/clash/compatibility/" class="btn btn--ghost">Clash 兼容矩阵</a>
+        <a href="/clash/compatibility/" class="btn btn--ghost">Clash / 小火箭兼容</a>
       </div>
     </div>
   </section>
 
-  <!-- 榜首精选与核心榜 -->
+  <!-- 2026机场推荐与品牌选择指南 -->
   <section class="section section--surface">
     <div class="container">
       <div class="section-header">
         <div class="section-header__copy">
-          <div class="kicker">本期榜首与综合总榜</div>
-          <h2>2026 综合排名 1–6 名完整对照</h2>
-          <p>点击「直达 ↗」可前往对应官网，结账时记得填入表格中的专属优惠码；点击「评测」可看详细排名原因。</p>
+          <div class="kicker">综合排名 1–6 名 · 透明单价表</div>
+          <h2>2026机场推荐与品牌选择指南</h2>
+          <p>把 6 家实录品牌的折前月价、月流量、每 100GB 单位成本与专属优惠码摊开对比。点击「评测」看详细排名原因，点击「直达 ↗」前往官网。</p>
         </div>
         <a href="/disclosure/" class="btn btn--ghost btn--sm">查看推广与披露说明 →</a>
       </div>
 
       <div style="margin-bottom:2rem;">
-        <PlanTable plans={allPlans} showRank={true} caption="综合 1 至 6 名排行榜" />
+        <PlanTable plans={allPlans} showRank={true} caption="2026机场推荐综合 1 至 6 名排行榜" />
       </div>
 
       {topBrand && (
@@ -122,16 +160,16 @@ const guides = (await getCollection('guides', ({ data }) => !data.draft)).slice(
             <BrandCard brand={topBrand} />
           </div>
           <div class="panel">
-            <div class="kicker">为什么这样排名？</div>
-            <h3 style="margin-bottom:0.65rem;">三句话看懂本次 1–6 名逻辑</h3>
+            <div class="kicker">稳定机场与性价比机场怎么选</div>
+            <h3 style="margin-bottom:0.65rem;">三句话看懂本次 1–6 名排序逻辑</h3>
             <ul style="margin:0;padding-left:1.2rem;font-size:0.9rem;color:var(--ink-secondary);display:flex;flex-direction:column;gap:0.6rem;">
-              <li><strong>光年梯（#1）与极连云（#2）</strong>：同为折前 ¥18/月，前者给到 120GB（¥15/100GB）、后者给到 100GB（¥18/100GB），是 6 家中把「流量」和「月价」平衡得最舒服的两款主力。</li>
-              <li><strong>快狸（#3）与速界（#4）</strong>：同为折前 ¥15/月 50GB，主打把单月绝对支出压低，适合纯文字办公/轻度查资料的用户。</li>
-              <li><strong>边缘节点（#5）与可信云（#6）</strong>：边缘节点 100GB 但折前要 ¥25/月，性价比不如前两家；可信云 ¥15/60GB 在 15 元档多给 10GB，适合作为低预算备选。</li>
+              <li><strong>性价比机场主力（#1 光年梯、#2 极连云）</strong>：同为折前 ¥18/月，前者给到 120GB（¥15/100GB）、后者给到 100GB（¥18/100GB），把单月门槛与流量余量平衡得最到位。</li>
+              <li><strong>低预算入门（#3 快狸、#4 速界）</strong>：同为折前 ¥15/月 50GB，主打把绝对月费压到最低，适合纯文字办公与轻度查资料。</li>
+              <li><strong>差异化补充（#5 边缘节点、#6 可信云）</strong>：边缘节点 100GB 折前 ¥25/月，比前两家贵 7 元；可信云 ¥15/60GB 在 15 元档多给 10GB，适合作为低预算备选。</li>
             </ul>
             <div class="cluster" style="margin-top:1.25rem;">
-              <a href="/reviews/" class="btn btn--primary btn--sm">逐家阅读 6 篇深度评测</a>
-              <a href="/tools/plan-comparison/" class="btn btn--ghost btn--sm">自由并排对比</a>
+              <a href="/reviews/" class="btn btn--primary btn--sm">逐家阅读 6 篇机场品牌评测</a>
+              <a href="/tools/plan-comparison/" class="btn btn--ghost btn--sm">进入机场套餐对比器</a>
             </div>
           </div>
         </div>
@@ -139,18 +177,18 @@ const guides = (await getCollection('guides', ({ data }) => !data.draft)).slice(
     </div>
   </section>
 
-  <!-- 预算选型交互工具 -->
+  <!-- 机场套餐价格与流量怎么比较 -->
   <section class="section">
     <div class="container">
       <div class="section-header">
         <div class="section-header__copy">
-          <div class="kicker">交互式消费决策工具</div>
-          <h2>按每月预算与流量实时筛选</h2>
-          <p>滑动调整预算上限，自动从 6 家实录套餐中筛出匹配方案并核算每 100GB 折前成本。</p>
+          <div class="kicker">机场套餐对比工具</div>
+          <h2>机场套餐价格与流量怎么比较？</h2>
+          <p>滑动调整预算上限，自动筛出符合流量与场景需求的方案，直接比对每 100GB 折前成本。</p>
         </div>
         <div class="cluster">
           <a href="/tools/traffic-calculator/" class="btn btn--ghost btn--sm">先估算我需要多少流量</a>
-          <a href="/tools/plan-comparison/" class="btn btn--secondary btn--sm">多套餐横向对比</a>
+          <a href="/tools/plan-comparison/" class="btn btn--secondary btn--sm">多套餐并排对比</a>
         </div>
       </div>
 
@@ -158,16 +196,40 @@ const guides = (await getCollection('guides', ({ data }) => !data.draft)).slice(
     </div>
   </section>
 
-  <!-- 品牌数据库全览 -->
+  <!-- 性价比机场与稳定机场判断 + 线路区别 -->
   <section class="section section--surface">
     <div class="container">
       <div class="section-header">
         <div class="section-header__copy">
-          <div class="kicker">品牌档案与专属入口</div>
-          <h2>全部 6 家品牌档案（按 1–6 名排列）</h2>
-          <p>每张卡片均标明综合排名、折前月价、月流量、每 100GB 单价与专属优惠码。</p>
+          <div class="kicker">稳定机场选择 · 线路类型分析</div>
+          <h2>如何判断机场的稳定性与不同线路区别？</h2>
+          <p>选稳定机场不能只看宣传页的「专线」标签，应结合线路架构、晚高峰验证与品牌档案信息综合评估。</p>
         </div>
-        <a href="/brands/" class="btn btn--primary btn--sm">进入品牌数据库筛选</a>
+        <a href="/guides/airport-lines/" class="btn btn--primary btn--sm">阅读完整线路类型分析 →</a>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:2.5rem;">
+        <div class="panel">
+          <div class="kicker">稳定机场标准</div>
+          <h3 style="font-size:1.15rem;margin-bottom:0.5rem;">先月付测晚高峰，再配主备双梯</h3>
+          <p style="font-size:0.88rem;margin-bottom:0;">
+            任何服务商都可能遇到临时维护或波动。真正稳妥的做法是首次先买 1 个月在 20:00–23:30 晚高峰实测本地电信/联通/移动表现，并准备一条 15 元档备用订阅，避免单点失联。
+          </p>
+        </div>
+        <div class="panel">
+          <div class="kicker">线路类型区别</div>
+          <h3 style="font-size:1.15rem;margin-bottom:0.5rem;">IEPL / IPLC 专线 vs BGP 中转</h3>
+          <p style="font-size:0.88rem;margin-bottom:0;">
+            IEPL/IPLC 走跨境内网专线，绕开公网拥堵出口，晚高峰抖动更小但带宽成本高；BGP 多线中转价格更亲民，适合 ¥15–¥18 性价比档日常使用。具体原理可看 <a href="/guides/airport-lines/">线路科普指南</a>。
+          </p>
+        </div>
+        <div class="panel">
+          <div class="kicker">性价比机场算法</div>
+          <h3 style="font-size:1.15rem;margin-bottom:0.5rem;">看每 100GB 单价与节点倍率</h3>
+          <p style="font-size:0.88rem;margin-bottom:0;">
+            别只盯最低月费：15 元 50GB 折合每 100GB 要 30 元，而 18 元 120GB 每 100GB 只需 15 元。同时务必留意节点是否带 1.5x/2x 倍率，避免流量翻倍扣除。
+          </p>
+        </div>
       </div>
 
       <div class="grid-4" style="margin-bottom:2rem;">
@@ -197,13 +259,13 @@ const guides = (await getCollection('guides', ({ data }) => !data.draft)).slice(
     </div>
   </section>
 
-  <!-- 深度评测与 Clash 专区 -->
+  <!-- 深度评测与 Clash、小火箭各平台客户端指南 -->
   <section class="section">
     <div class="container grid-editorial-2">
       <div>
-        <div class="kicker">深度评测专栏</div>
-        <h2>6 家品牌逐一深度评测（按排名顺序）</h2>
-        <p style="margin-bottom:1.5rem;">每篇约 5,000 字，讲人话、算实账，把排名逻辑与适合人群彻底说透。</p>
+        <div class="kicker">机场品牌评测</div>
+        <h2>6 家机场品牌深度评测（按 1–6 名排序）</h2>
+        <p style="margin-bottom:1.5rem;">每篇约 5,000 字，把折前月价、流量余量、优惠码与排名逻辑彻底讲透。</p>
         <ul class="rule-list">
           {reviews.map((rev) => (
             <li class="rule-list__item" style="grid-template-columns: 74px minmax(0,1fr);">
@@ -221,20 +283,21 @@ const guides = (await getCollection('guides', ({ data }) => !data.draft)).slice(
 
       <div class="stack-md">
         <div class="panel panel--tinted">
-          <div class="kicker">Clash 生态兼容</div>
-          <h3 style="margin-bottom:0.5rem;">Clash Verge Rev · Mihomo · FlClash</h3>
+          <div class="kicker">客户端兼容知识</div>
+          <h2 style="font-size:1.45rem;margin-bottom:0.5rem;">Clash、小火箭与各平台客户端指南</h2>
           <p style="font-size:0.875rem;margin-bottom:1rem;">
-            原版 Clash 已停止维护，桌面端推荐 Clash Verge Rev，安卓与跨端推荐 FlClash（均基于 Mihomo 内核）。
+            覆盖 Windows、Mac、Linux（推荐 Clash Verge Rev / Mihomo）、Android（推荐 FlClash）以及 iOS（小火箭 Shadowrocket / Stash）的订阅导入、分流规则与报错排查。
           </p>
           <div class="cluster">
             <a href="/clash/compatibility/" class="btn btn--ghost btn--sm">兼容矩阵</a>
-            <a href="/clash/clients/" class="btn btn--ghost btn--sm">客户端选型</a>
+            <a href="/clash/clients/" class="btn btn--ghost btn--sm">各平台客户端选型</a>
+            <a href="/clash/subscription/" class="btn btn--ghost btn--sm">订阅格式说明</a>
             <a href="/clash/troubleshooting/" class="btn btn--ghost btn--sm">订阅排障</a>
           </div>
         </div>
 
         <div class="panel">
-          <div class="kicker">选购指南与长文</div>
+          <div class="kicker">系统选购指南与知识文章</div>
           <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0.7rem;font-size:0.9rem;">
             {guides.map((g) => (
               <li style="padding-bottom:0.55rem;border-bottom:1px solid var(--border-stone);">
@@ -246,6 +309,22 @@ const guides = (await getCollection('guides', ({ data }) => !data.draft)).slice(
             <a href="/articles/" class="btn btn--secondary btn--sm">浏览全部知识文章（{articles.length} 篇）→</a>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 机场推荐常见问题 -->
+  <section class="section section--surface">
+    <div class="container container--narrow">
+      <div class="kicker">常见问题解答</div>
+      <h2>机场推荐常见问题</h2>
+      <div class="faq-list" style="margin-top:1.25rem;">
+        {homeFaqs.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <div class="faq-item__body">{item.a}</div>
+          </details>
+        ))}
       </div>
     </div>
   </section>
